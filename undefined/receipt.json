@@ -1,0 +1,22 @@
+[
+  {
+    "width": 390,
+    "result": "PASS"
+  },
+  {
+    "width": 768,
+    "result": "PASS"
+  },
+  {
+    "width": 1180,
+    "result": "PASS"
+  },
+  {
+    "width": 1366,
+    "result": "PASS"
+  },
+  {
+    "width": 683,
+    "result": "PASS"
+  }
+]

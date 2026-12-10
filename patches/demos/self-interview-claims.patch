@@ -1,3 +1,5 @@
+diff --git a/index.html b/index.html
+index 7560a78..77c6ecc 100644
 --- a/index.html
 +++ b/index.html
 @@ -6,6 +6,7 @@
@@ -8,6 +10,9 @@
  </head>
  <body>
    <div class="app">
+diff --git a/layout.css b/layout.css
+new file mode 100644
+index 0000000..2630db1
 --- /dev/null
 +++ b/layout.css
 @@ -0,0 +1,47 @@
@@ -58,9 +63,183 @@
 +}
 +
 +.guided-start { padding: 7px 12px; margin-top: 8px; border: 1px solid var(--chip-border); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
+diff --git a/package.json b/package.json
+index 1034acf..8ff50b1 100644
+--- a/package.json
++++ b/package.json
+@@ -3,12 +3,13 @@
+   "version": "0.1.0",
+   "private": true,
+   "type": "module",
+-  "description": "A portfolio site that interviews itself for recruiters — conversation-first, autoplay, fully static.",
++  "description": "A portfolio site that interviews itself for recruiters \u2014 conversation-first, autoplay, fully static.",
+   "scripts": {
+     "dev": "vite",
+     "build": "vite build",
+     "preview": "vite preview",
+-    "test": "node src/facts.test.mjs && node src/conversation-state.test.mjs"
++    "test": "node src/facts.test.mjs && node src/conversation-state.test.mjs",
++    "test:browser": "node scripts/interview-regression.mjs"
+   },
+   "devDependencies": {
+     "vite": "^7.1.11"
+diff --git a/scripts/interview-regression.mjs b/scripts/interview-regression.mjs
+new file mode 100644
+index 0000000..36595c1
+--- /dev/null
++++ b/scripts/interview-regression.mjs
+@@ -0,0 +1,146 @@
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { mkdir } from 'node:fs/promises';
++import { SUGGESTED_QUESTIONS } from '../src/script-data.js';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
++const url = process.argv[2] || 'http://localhost:4173';
++const browser = await chromium.launch({ headless: true });
++const cases = [
++  ['Has he completed his B.Sc. in Artificial Intelligence?', 'no degree was awarded'],
++  ['Did David complete the AI BSc?', 'no degree was awarded'],
++  ['What did he study?', 'no degree was awarded'],
++  ['What artificial intelligence stack does he use?', 'Next.js'],
++  ['What artificial intelligence tools does he use?', 'Next.js'],
++  ['What tools did he study?', 'Next.js'],
++  ['What tech stack did he use during his BSc?', 'Next.js'],
++  ['Which company did he work for during his bachelor studies?', 'WEBINFORM IT Ltd since October 2024'],
++  ['Tell me about his prototype', 'Faultline'],
++  ['Tell me about his personal projects', 'Faultline'],
++  ['What stack did he use for his university project?', 'Next.js'],
++  ['What artificial intelligence company does he work for?', 'WEBINFORM IT Ltd since October 2024'],
++  ['Which company did he work for while he studied?', 'WEBINFORM IT Ltd since October 2024'],
++  ['Which company employed him as a student?', 'WEBINFORM IT Ltd since October 2024'],
++  ['Where does he actually work?', 'WEBINFORM IT Ltd since October 2024'],
++  ['What does he build with?', 'Next.js'],
++  ["What's actually production vs prototype?", 'Faultline'],
++];
++try {
++  for (const width of [1280, 390]) {
++    const context = await browser.newContext({ viewport: { width, height: 844 }, isMobile: width < 600, hasTouch: width < 600, reducedMotion: 'reduce' });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', e => errors.push(e.message));
++    await page.goto(url);
++    assert.match(await page.title(), /Self Interview/);
++    await page.locator('#composer-input').waitFor();
++    const ask = async (question, expected, chip = false) => {
++      const count = await page.locator('.msg.david').count();
++      if (chip) await page.getByRole('button', { name: question, exact: true }).click();
++      else {
++        await page.locator('#composer-input').fill(question);
++        await page.locator('#composer-form').getByRole('button', { name: 'Ask', exact: true }).click();
++      }
++      await page.waitForFunction(({ count, expected }) => {
++        const answers = document.querySelectorAll('.msg.david');
++        return answers.length > count && answers[answers.length - 1].textContent.includes(expected);
++      }, { count, expected });
++      assert.doesNotMatch(await page.locator('.msg.david').last().innerText(), /won't improvise|AgentSec|PromptShield/i);
++    };
++    for (const [question, expected] of cases) await ask(question, expected);
++    for (const question of SUGGESTED_QUESTIONS) {
++      const expected = question.includes('shipped') ? 'ERP/AI integrations'
++        : question.includes('cut costs') ? 'professional work, not a prototype'
++        : question.includes('stack') ? 'Next.js'
++        : question.includes('production') ? 'Faultline' : 'October 2024';
++      await ask(question, expected, true);
++    }
++    if (process.env.SCREENSHOT_DIR) {
++      await mkdir(process.env.SCREENSHOT_DIR, { recursive: true });
++      await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/interview-${width}.png` });
++    }
++    assert.deepEqual(errors, []);
++    await context.close();
++
++    for (const reducedMotion of ['reduce', 'no-preference']) {
++      const burstContext = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion });
++      const burstPage = await burstContext.newPage();
++      await burstPage.goto(url);
++      await burstPage.locator('#chips button').first().waitFor();
++      const burstPending = await burstPage.evaluate(() => {
++        const chip = [...document.querySelectorAll('#chips button')].find(el => el.textContent === 'Is he junior?');
++        for (let i = 0; i < 100; i++) chip.click();
++        return JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).pendingQuestions.length;
++      });
++      assert.equal(burstPending, 1, 'chip bursts must enqueue only one question');
++      await burstPage.waitForFunction(() => JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).pendingQuestions.length === 0);
++      assert.equal(await burstPage.locator('.msg.user').count(), 1);
++      assert.equal(await burstPage.locator('.msg.david').count(), 2, 'one welcome and one answer');
++      await burstPage.locator('#composer-input').fill('What does he build with?');
++      await burstPage.getByRole('button', { name: 'Ask', exact: true }).click();
++      await burstPage.waitForFunction(() => JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).pendingQuestions.length === 0);
++      assert.equal(await burstPage.locator('#composer-input').inputValue(), '');
++      assert.match(await burstPage.locator('.msg.david').last().innerText(), /Next.js/);
++      assert.equal(await burstPage.locator('#composer-input').evaluate(el => el.validationMessage), '');
++      await burstContext.close();
++    }
++
++    // Typed questions still queue; capacity recovery must accept the retained draft.
++    const queueContext = await browser.newContext({ reducedMotion: 'reduce', viewport: { width, height: 844 } });
++    const queuePage = await queueContext.newPage();
++    await queuePage.goto(url);
++    await queuePage.locator('#composer-input').waitFor();
++    const fullQueueMessage = await queuePage.evaluate(() => {
++      const input = document.querySelector('#composer-input');
++      const form = document.querySelector('#composer-form');
++      for (let i = 0; i < 11; i++) {
++        input.value = `What stack? ${i}`;
++        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
++      }
++      return input.validationMessage;
++    });
++    assert.match(fullQueueMessage, /queue is full/);
++    await queuePage.waitForFunction(() => JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).pendingQuestions.length === 0);
++    assert.equal(await queuePage.locator('#composer-input').inputValue(), 'What stack? 10');
++    assert.equal(await queuePage.locator('#composer-input').evaluate(el => el.validationMessage), '');
++    await queuePage.getByRole('button', { name: 'Ask', exact: true }).click();
++    await queuePage.waitForFunction(() => JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).pendingQuestions.length === 0);
++    assert.equal(await queuePage.locator('#composer-input').inputValue(), '');
++    assert.equal(await queuePage.locator('.msg.user').count(), 11);
++    await queueContext.close();
++
++    const playback = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: 'no-preference' });
++    const guidedPage = await playback.newPage();
++    guidedPage.on('pageerror', e => errors.push(e.message));
++    await guidedPage.goto(url);
++    await guidedPage.getByRole('button', { name: 'Start guided interview', exact: true }).click();
++    // Pause before the initial scripted answer, without submitting the draft.
++    await guidedPage.locator('#composer-input').fill('Draft question without submitting');
++    await guidedPage.waitForTimeout(1400);
++    assert.equal(await guidedPage.locator('[data-message-id="autoplay:experience:answer"]').count(), 0);
++    assert.equal(await guidedPage.locator('#composer-input').inputValue(), 'Draft question without submitting');
++    assert.equal(await guidedPage.evaluate(() => JSON.parse(sessionStorage.getItem('self-interview:conversation:v2')).autoplayPaused), true);
++    await guidedPage.getByRole('button', { name: 'Resume guided interview', exact: true }).click();
++    const answer = guidedPage.locator('[data-message-id="autoplay:experience:answer"]');
++    await answer.waitFor();
++    await guidedPage.waitForFunction(() => document.querySelector('[data-message-id="autoplay:experience:answer"]')?.textContent.length > 20);
++    await guidedPage.locator('#composer-input').fill('Pause in the middle');
++    await guidedPage.waitForTimeout(50);
++    const pausedText = await answer.innerText();
++    await guidedPage.waitForTimeout(1000);
++    assert.equal(await answer.innerText(), pausedText, 'typing must freeze an active answer');
++    if (process.env.SCREENSHOT_DIR) await guidedPage.screenshot({ path: `${process.env.SCREENSHOT_DIR}/draft-paused-${width}.png` });
++    await guidedPage.getByRole('button', { name: 'Resume guided interview', exact: true }).click();
++    await guidedPage.waitForFunction(() => document.querySelector('[data-message-id="autoplay:experience:answer"] .receipt'));
++    assert.match(await answer.innerText(), /October 2024/);
++    // Submit while the next guided turn is paused: the manual queue must still drain.
++    await guidedPage.locator('#composer-input').fill('What does he build with?');
++    await guidedPage.locator('#composer-form').getByRole('button', { name: 'Ask', exact: true }).click();
++    await guidedPage.waitForFunction(() => [...document.querySelectorAll('.msg.david')].some(el => el.dataset.messageId?.startsWith('visitor:') && el.textContent.includes('Next.js') && el.querySelector('.receipt')));
++    if (process.env.SCREENSHOT_DIR) await guidedPage.screenshot({ path: `${process.env.SCREENSHOT_DIR}/paused-${width}.png` });
++    assert.deepEqual(errors, []);
++    await playback.close();
++    console.log(`Interview regression passed at ${width}×844: intent, all chips, source inventory, draft pause, active-answer pause, resume, manual queue`);
++  }
++} finally { await browser.close(); }
+diff --git a/src/facts.js b/src/facts.js
+index faab608..bafcf6e 100644
 --- a/src/facts.js
 +++ b/src/facts.js
-@@ -10,31 +10,34 @@
+@@ -10,6 +10,9 @@ export const FACTS = {
    education: {
      degree: "Econometrics and Data Science",
      previousProgrammeStart: "2024",
@@ -70,16 +249,7 @@
      programmeChanged: "September 2026",
      expectedGraduation: "2028",
      prior: "prior study in artificial intelligence, machine learning, and statistics",
-     school: "VU Amsterdam"
-   },
-   costSaving: {
--    fact: "Candidate-reported professional result: repairing an inherited AI-first service was associated with roughly 40% lower LLM API costs; professional work, not a prototype",
--    qualifier: "roughly",
-+    fact: "Candidate-reported professional result: repairing an inherited AI-first service included reducing LLM API costs; professional work, not a prototype",
-+    qualifier: "no quantified result claimed",
-     candidateReported: true,
-     context: "professional work, not a prototype",
-     neverInflate: true
+@@ -24,10 +27,10 @@ export const FACTS = {
    },
    stack: ["Next.js", "TypeScript", "Prisma", "Clerk", "Supabase", "Tailwind"],
    liveDemo: {
@@ -93,55 +263,95 @@
  }
  
  /* Source-link map for receipts / fact chips. Each fact that is claimable gets a
-    stable anchor so the UI can surface a visible receipt. */
- export const SOURCES = {
-   profile: "Personal portfolio profile (verified facts only)",
--  linkedin: "linkedin.com/in/pappdavid",
-+  linkedin: "linkedin.com/in/d%C3%A1vid-papp",
-   github: "github.com/pappdavid",
-   resume: "Resume — WEBINFORM IT Ltd (Oct 2024)"
- }
-@@ -43,6 +46,16 @@
+@@ -43,6 +46,11 @@ export const SOURCES = {
     Order matters: more specific patterns first. Each intent maps to a fixed
     answer key in the interview script. */
  export const INTENT_RULES = [
 +  {
-+    name: "education",
-+    patterns: ["education", "degree", "university", "school", "student", "studying", "bsc", "bachelor", "artificial intelligence", "graduate", "graduated", "graduation"],
-+    answer: "education"
-+  },
-+  {
 +    name: "demo",
-+    patterns: ["demo", "see it in action"],
++    patterns: ["demo", "see it in action", "see something live"],
 +    answer: "demo"
 +  },
    {
      name: "junior",
      patterns: ["junior", "jr", "entry", "entry-level", "beginner"],
-@@ -73,18 +86,13 @@
+@@ -55,25 +63,25 @@ export const INTENT_RULES = [
+   },
+   {
+     name: "prototype",
+-    patterns: ["prototype", "personal project", "side project", "portfolio project", "toy"],
+-    answer: "prototypes"
++    patterns: ["prototype", "prototypes", "personal project", "personal projects", "side project", "side projects", "portfolio project", "portfolio projects", "toy"],
++    answer: "production-vs-prototype"
+   },
+   {
+     name: "cost_saving",
+-    patterns: ["cost", "save money", "budget", "reduce spend", "cheaper", "llm cost"],
++    patterns: ["cost", "costs", "save us money", "save money", "budget", "reduce spend", "cheaper", "llm cost"],
+     answer: "cost-saving"
+   },
+   {
+     name: "client_work_summary",
+     patterns: [
+-      "how many", "number of", "count", "websites", "webshops", "built",
++      "how many", "number of", "count", "websites", "webshops", "built", "shipped real things",
+       "erp", "erp integration", "erp integrations", "ai integration", "ai integrations",
+     ],
+     answer: "client-work-summary"
    },
    {
      name: "stack",
 -    patterns: ["tech stack", "technology", "tools", "framework", "languages"],
-+    patterns: ["stack", "tech stack", "technology", "tools", "framework", "languages"],
++    patterns: ["stack", "tech stack", "technology", "tools", "framework", "languages", "build with"],
      answer: "stack"
    },
    {
-     name: "demo",
+@@ -81,15 +89,21 @@ export const INTENT_RULES = [
      patterns: ["demo", "live demo", "example", "see it in action", "agent"],
      answer: "demo"
--  },
--  {
--    name: "education",
+   },
++  {
++    name: "employer",
++    patterns: ["employer", "company", "who do", "work for", "current job", "actually work"],
++    answer: "employer"
++  },
++  // Topic-specific work questions win over incidental study context.
+   {
+     name: "education",
 -    patterns: ["education", "degree", "university", "school", "student", "studying"],
--    answer: "education"
++    patterns: ["degree", "bsc", "bachelor", "graduate", "graduated", "graduation", "education", "university", "school", "student", "study", "studies", "studied", "studying"],
+     answer: "education"
    },
    {
-     name: "employer",
+-    name: "employer",
+-    patterns: ["employer", "company", "who do", "work for", "current job"],
+-    answer: "employer"
++    name: "trust",
++    patterns: ["trust"],
++    answer: "trust"
+   }
+ ]
+ 
+@@ -100,7 +114,8 @@ export const INTENT_RULES = [
+  * @returns {string|null}
+  */
+ export function classifyIntent(text) {
+-  const lower = (text || "").toLowerCase()
++  // Normalize the common dotted degree abbreviation before boundary matching.
++  const lower = (text || "").toLowerCase().replace(/\bb\.\s*sc\.?(?=$|[^a-z0-9])/g, "bsc")
+   for (const rule of INTENT_RULES) {
+     if (rule.patterns.some((pattern) => {
+       const escaped = pattern.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\s+/g, "\\s+")
+diff --git a/src/facts.test.mjs b/src/facts.test.mjs
+index 3c974a6..18c4f8d 100644
 --- a/src/facts.test.mjs
 +++ b/src/facts.test.mjs
-@@ -3,7 +3,7 @@
- import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT } from './script-data.js';
+@@ -1,9 +1,9 @@
+ import assert from 'node:assert/strict';
+-import { classifyIntent, FACTS } from './facts.js';
+-import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT } from './script-data.js';
++import { classifyIntent, FACTS, INTENT_RULES } from './facts.js';
++import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT, SUGGESTED_QUESTIONS } from './script-data.js';
  
  assert.equal(classifyIntent('What ERP and AI integrations are in the verified profile?'), 'client-work-summary');
 -assert.equal(classifyIntent('Tell me about the live demo'), 'production-vs-prototype');
@@ -149,12 +359,12 @@
  assert.equal(classifyIntent('What has he delivered?'), null, 'the word live must not match inside delivered');
  assert.equal(classifyIntent('What is his profile?'), null, 'the word live must not match inside profile');
  assert.equal(classifyIntent('How much does the service cost?'), 'cost-saving');
-@@ -16,3 +16,16 @@
+@@ -16,3 +16,56 @@ assert.match(getAnswerById('cost-saving').answer, /professional work, not a prot
  assert.doesNotMatch(INTERVIEW_SCRIPT.find((entry) => entry.id === 'production-vs-prototype').answer, /40%/i);
  
  console.log('fact intent boundary and verified integration alias tests passed');
 +
-+for (const question of ['Did David complete the AI BSc?', 'Has he graduated?', 'Did he finish his Artificial Intelligence bachelor?', 'What degree does he have?', 'When is graduation expected?']) {
++for (const question of ['Did David complete the AI BSc?', 'Has he graduated?', 'Did he finish his Artificial Intelligence bachelor?', 'What degree does he have?', 'When is graduation expected?', 'What did he study?', 'Where has he studied artificial intelligence?', 'Tell me about his studies', 'What is his education?', 'Which university does he attend?']) {
 +  assert.equal(classifyIntent(question), 'education', question);
 +}
 +const education = getAnswerById('education').answer;
@@ -166,22 +376,148 @@
 +assert.match(getAnswerById('demo').answer, /Task-to-Flow/);
 +assert.equal(FACTS.liveDemo.url, 'https://davidpapp.dev/demos/task-to-flow/index.html');
 +assert.doesNotMatch(JSON.stringify(FACTS) + JSON.stringify(INTERVIEW_SCRIPT), /promptshield-cyan|AgentSec Suite (?:has a public live demo|is publicly reachable)/i);
++
++for (const [question, expected] of [
++  ['What artificial intelligence stack does he use?', 'stack'],
++  ['What artificial intelligence tools does he use?', 'stack'],
++  ['What artificial intelligence company does he work for?', 'employer'],
++  ['Who is his artificial intelligence employer?', 'employer'],
++  ['What tech stack does he use?', 'stack'],
++  ['Who does he work for?', 'employer'],
++  ['Does he understand artificial intelligence?', null],
++]) {
++  assert.equal(classifyIntent(question), expected, question);
++}
++
++for (const question of ['Has he completed his B.Sc. in Artificial Intelligence?', 'Did he finish his B. Sc. degree?', 'What is he studying?', 'Which school is he a student at?']) {
++  assert.equal(classifyIntent(question), 'education', question);
++}
++for (const [question, answer] of [
++  ['What tools did he study?', 'stack'],
++  ['Which company did he work for while he studied?', 'employer'],
++  ['What stack did he use for his university project?', 'stack'],
++  ['Which company employed him as a student?', 'employer'],
++  ['Has he shipped real things?', 'client-work-summary'],
++  ['Did fixing a service cut costs?', 'cost-saving'],
++  ['Where does he actually work?', 'employer'],
++  ['What does he build with?', 'stack'],
++]) assert.equal(classifyIntent(question), answer, question);
++for (const item of INTERVIEW_SCRIPT) assert.equal(classifyIntent(item.question), item.id, item.question);
++for (const question of SUGGESTED_QUESTIONS) assert.ok(getAnswerById(classifyIntent(question)), question);
++assert.doesNotMatch(JSON.stringify(FACTS) + JSON.stringify(INTERVIEW_SCRIPT), /AgentSec|PromptShield/i);
++
++for (const [question, answer] of [
++  ['What tech stack did he use during his BSc?', 'stack'],
++  ['What tech stack did he use during his B.Sc.?', 'stack'],
++  ['Which company did he work for during his bachelor studies?', 'employer'],
++  ['Who was his employer during his BSc?', 'employer'],
++  ['Tell me about his prototype', 'production-vs-prototype'],
++  ['Tell me about his prototypes', 'production-vs-prototype'],
++  ['Tell me about his personal projects', 'production-vs-prototype'],
++]) assert.equal(classifyIntent(question), answer, question);
++for (const rule of INTENT_RULES) assert.ok(getAnswerById(rule.answer), `${rule.name} must reference an existing answer`);
+diff --git a/src/main.js b/src/main.js
+index 9dd3143..d0f1e8e 100644
 --- a/src/main.js
 +++ b/src/main.js
-@@ -50,9 +50,9 @@
+@@ -46,13 +46,11 @@ let autoplayPaused = conversation.autoplayPaused
+ let scriptTurnActive = false
+ let manualQueueRunning = false
+ let autoplayGeneration = 0
+-let interactionsBusy = false
  
- function setInteractionsBusy(busy) {
-   interactionsBusy = busy
+-function setInteractionsBusy(busy) {
+-  interactionsBusy = busy
 -  input.disabled = busy
 -  form.querySelector('button[type="submit"]').disabled = busy
 -  for (const button of chipsEl.querySelectorAll('button')) button.disabled = busy
++function setInteractionsBusy() {
 +  input.disabled = false
 +  form.querySelector('button[type="submit"]').disabled = false
-+  for (const button of chipsEl.querySelectorAll('button')) button.disabled = false
++  for (const button of chipsEl.querySelectorAll('button')) button.disabled = scriptTurnActive || manualQueueRunning
    syncClearButton()
  }
  
-@@ -208,7 +208,7 @@
+@@ -116,19 +114,24 @@ async function showTyping() {
+ 
+ /** Play one David answer with a warm typewriter effect + receipt. */
+ async function playAnswer(answer, source, id) {
+-  if (conversation.messages.some((message) => message.id === id && message.complete)) return
++  if (conversation.messages.some((message) => message.id === id && message.complete)) return true
++  const scripted = id.startsWith('autoplay:')
++  if (scripted && autoplayPaused) return false
+   await showTyping()
++  if (scripted && autoplayPaused) return false
+   const el = addMessage('david', '', { id, source, complete: false })
+   if (reducedMotion) {
+     completeAnswer(el, answer, source, id)
+   } else {
+-    for (let i = 4; i <= answer.length; i += 4) {
++    for (let i = Math.max(4, el.textContent.length); i <= answer.length; i += 4) {
++      if (scripted && autoplayPaused) return false
+       el.textContent = answer.slice(0, i)
+       scrollDown()
+       await new Promise((r) => setTimeout(r, 12))
+     }
+     completeAnswer(el, answer, source, id)
+   }
++  return true
+ }
+ 
+ /* Deep link (?role=<rolegroup>): the roles pages can open this demo with
+@@ -159,6 +162,7 @@ async function startAutoplay() {
+     autoplayPaused = true
+     conversation = setAutoplayPaused(conversation, true)
+     await drainPendingQuestions()
++    autoplayStarted = false
+     return
+   }
+   const ctx = roleContextLine()
+@@ -167,7 +171,7 @@ async function startAutoplay() {
+     await sleep(reducedMotion ? 0 : 400)
+   }
+   for (let index = conversation.autoplayIndex; index < INTERVIEW_SCRIPT.length; index += 1) {
+-    if (generation !== autoplayGeneration || (autoplayPaused && !conversation.scriptTurnPending)) break
++    if (generation !== autoplayGeneration || autoplayPaused) break
+     const item = INTERVIEW_SCRIPT[index]
+     scriptTurnActive = true
+     setInteractionsBusy(true)
+@@ -175,7 +179,13 @@ async function startAutoplay() {
+     persistConversation()
+     addMessage('recruiter', item.question, { id: `autoplay:${item.id}:question` })
+     await sleep(reducedMotion ? 0 : 400)
+-    await playAnswer(item.answer, item.source, `autoplay:${item.id}:answer`)
++    const completed = await playAnswer(item.answer, item.source, `autoplay:${item.id}:answer`)
++    if (!completed) {
++      scriptTurnActive = false
++      setInteractionsBusy(false)
++      persistConversation()
++      break
++    }
+     conversation = advanceAutoplay(conversation, index + 1)
+     conversation = setScriptTurnPending(conversation, false)
+     scriptTurnActive = false
+@@ -190,7 +200,9 @@ async function startAutoplay() {
+     await sleep(reducedMotion ? 0 : 500)
+   }
+   scriptTurnActive = false
++  autoplayStarted = false
+   syncClearButton()
++  if (conversation.pendingQuestions.length) await drainPendingQuestions()
+ }
+ 
+ /* --- visitor interaction ------------------------------------------------- */
+@@ -202,13 +214,16 @@ function renderChips(list) {
+     b.type = 'button'
+     b.className = 'chip'
+     b.textContent = text
+-    b.addEventListener('click', () => handleUserQuestion(text))
++    b.addEventListener('click', () => {
++      if (scriptTurnActive || manualQueueRunning) return
++      handleUserQuestion(text)
++    })
+     chipsEl.appendChild(b)
+   }
  }
  
  async function handleUserQuestion(text) {
@@ -190,7 +526,13 @@
    const question = text.trim().slice(0, 280)
    if (!question) return
    const id = createInteractionId()
-@@ -262,6 +262,12 @@
+@@ -257,11 +272,18 @@ async function drainPendingQuestions() {
+         }
+       }
+       conversation = removePendingQuestion(conversation, question.id)
++      input.setCustomValidity('')
+       persistConversation()
+     }
    } finally {
      manualQueueRunning = false
      setInteractionsBusy(false)
@@ -203,7 +545,7 @@
    }
  }
  
-@@ -269,12 +275,16 @@
+@@ -269,12 +291,16 @@ function restartConversation() {
    if (scriptTurnActive || manualQueueRunning) return
    autoplayGeneration += 1
    autoplayStarted = false
@@ -223,9 +565,20 @@
  }
  
  for (const message of conversation.messages) {
-@@ -290,4 +300,24 @@
+@@ -289,5 +315,34 @@ form.addEventListener('submit', (e) => {
+ })
  clearButton.addEventListener('click', restartConversation)
  
++input.addEventListener('input', () => {
++  input.setCustomValidity('')
++  if (!input.value.trim()) return
++  autoplayPaused = true
++  conversation = setAutoplayPaused(conversation, true)
++  persistConversation()
++  guided.hidden = conversation.autoplayIndex >= INTERVIEW_SCRIPT.length
++  guided.textContent = 'Resume guided interview'
++})
++
  renderChips(SUGGESTED_QUESTIONS)
 -startAutoplay()
 +
@@ -240,7 +593,6 @@
 +guided.hidden = conversation.autoplayIndex >= INTERVIEW_SCRIPT.length
 +guided.addEventListener('click', () => {
 +  guided.hidden = true
-+  autoplayStarted = false
 +  autoplayPaused = false
 +  conversation = setAutoplayPaused(conversation, false)
 +  persistConversation()
@@ -249,9 +601,11 @@
 +document.querySelector('header').appendChild(guided)
 +if (!conversation.messages.length) addMessage('david', 'Ask about David’s work, stack, or projects. Answers use reviewed facts. The guided interview is optional.', { id: 'welcome' })
 +if (conversation.pendingQuestions.length) drainPendingQuestions()
+diff --git a/src/script-data.js b/src/script-data.js
+index afbb87b..01f4890 100644
 --- a/src/script-data.js
 +++ b/src/script-data.js
-@@ -20,14 +20,14 @@
+@@ -20,14 +20,14 @@ export const INTERVIEW_SCRIPT = [
    {
      id: "production-vs-prototype",
      question: "What's actually production vs prototype?",
@@ -268,7 +622,7 @@
      source: "Inherited AI service repair",
      tags: ["cost-saving"]
    },
-@@ -40,16 +40,16 @@
+@@ -40,16 +40,16 @@ export const INTERVIEW_SCRIPT = [
    },
    {
      id: "education",

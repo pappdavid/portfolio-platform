@@ -535,6 +535,24 @@ console.log('portfolio content consistency checks passed');
 
 // Source provenance must remain inspectable without publishing separate repos.
 const demoLock = JSON.parse(read('demos.lock.json'));
+assert.equal(
+  demoLock.demos.find((demo) => demo.slug === 'rolefit-quiz').source_patch.path,
+  'patches/demos/rolefit-quiz-claims.patch',
+  'Rolefit must rebuild from the reviewed source patch, not the retired UX bundle patch'
+);
+for (const slug of ['self-interview', 'rolefit-quiz']) {
+  for (const entry of readdirSync(resolve(root, 'public/demos', slug), {
+    recursive: true
+  })) {
+    if (!/\.(?:js|mjs|html|map)$/.test(entry)) continue;
+    assert.doesNotMatch(
+      read(`public/demos/${slug}/${entry}`),
+      /agentsec|promptshield/i,
+      `${slug}/${entry}: retired claims must not ship, including in source maps`
+    );
+  }
+}
+
 for (const demo of demoLock.demos) {
   assert(
     /^[a-f0-9]{40}$/.test(demo.commit),
