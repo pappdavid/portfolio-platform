@@ -201,8 +201,8 @@ export function ProjectsContent() {
   const [activeProject, setActiveProject] = useState(projects[0].id);
   useEffect(() => {
     const selectHash = () => {
-      const id = window.location.hash.slice(1);
-      if (projects.some((p) => p.id === id)) setActiveProject(id);
+      const id = window.location.hash.slice(1).replace(/^case-study-/, '');
+      setActiveProject(projects.find((p) => p.id === id)?.id ?? projects[0].id);
     };
     selectHash();
     window.addEventListener('hashchange', selectHash);
@@ -302,7 +302,8 @@ export function ProjectsContent() {
                 </button>
                 <div className='mt-2 flex justify-center gap-4 text-xs'>
                   <a
-                    href='#project-case-study'
+                    href={`#case-study-${p.id}`}
+                    aria-label={`Case study: ${p.title}`}
                     onClick={() => setActiveProject(p.id)}
                     className='text-[var(--dp-accent)] underline-offset-2 hover:underline'
                   >
@@ -340,6 +341,13 @@ export function ProjectsContent() {
         id='project-case-study'
         className='border-t border-[var(--dp-border)] py-12'
       >
+        {projects.map(({ id }) => (
+          <span
+            key={id}
+            id={`case-study-${id}`}
+            className='block scroll-mt-6'
+          />
+        ))}
         <div className='mx-auto max-w-4xl px-4'>
           <h2 className='mb-6 text-2xl font-bold text-[var(--dp-text)]'>
             {project.title}

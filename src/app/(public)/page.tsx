@@ -13,15 +13,22 @@ import { resolveJobTypeFromSearchParams } from '@/lib/job-type';
 export const metadata: Metadata = {
   title: 'David Papp — AI Solutions Developer',
   description:
-    'AI Solutions Developer (contract) at WEBINFORM and studying Econometrics and Data Science at VU Amsterdam. University studies began in 2024; changed to this programme in September 2026; graduation expected in 2028. Selected projects: Active Companion and Faultline.',
+    'AI Solutions Developer (contract) at WEBINFORM and studying Econometrics and Data Science at VU Amsterdam. University studies began in 2024; changed to this programme in September 2026; graduation expected in 2028. Featured demos: Order Extract Review and LLM Stream Normalizer.',
   openGraph: {
     title: 'David Papp — AI Solutions Developer',
     description: 'Open to full-time AI engineering roles.',
-    images: [{ url: '/og-preview.jpg', width: 1200, height: 630 }],
+    images: [
+      {
+        url: '/og-preview.jpg',
+        width: 1024,
+        height: 1024,
+        alt: 'Illustrated terminal for David Papp’s portfolio'
+      }
+    ],
     type: 'website'
   },
   twitter: {
-    card: 'summary_large_image',
+    card: 'summary',
     title: 'David Papp — AI Solutions Developer',
     images: ['/og-preview.jpg']
   }
