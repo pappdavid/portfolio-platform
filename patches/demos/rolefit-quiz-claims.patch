@@ -1,25 +1,150 @@
+diff --git a/README.md b/README.md
+index 75d613f..6c77d9d 100644
 --- a/README.md
 +++ b/README.md
-@@ -36,7 +36,7 @@
+@@ -28,7 +28,7 @@ npm run lint
+ | Intent | `intentProject` | Project name + 3-bullet illustrative plan |
+ | Urgency | `urgencySpeed` | Delivery-speed label |
+ 
+-The result is an illustrative role-alignment summary derived deterministically from industry (30%), intent (50%), and urgency (20%). `computeFit` is an internal demo helper only; it does not establish hiring eligibility or an ATS score.
++The displayed result uses three independent lookups: industry selects the role lens and experience line, intent selects the project and plan, and urgency selects the delivery-speed label. No weighted score is used. `computeFit` is an unused internal helper; this demo does not establish hiring eligibility or an ATS score.
+ 
+ ## Verified facts that may appear
+ 
+@@ -36,8 +36,8 @@ The result is an illustrative role-alignment summary derived deterministically f
  - Delivered websites and webshops, internal systems, user-facing software, and ERP/AI integrations
  - Candidate-reported professional result: repairing an inherited AI-first service was associated with **roughly 40%** lower LLM API costs (professional work, not a prototype)
  - Studying Econometrics and Data Science at VU Amsterdam; university studies began in 2024, the programme changed in September 2026, and graduation is expected in 2028
 -- Public live demo: AgentSec / PromptShield at https://promptshield-cyan.vercel.app
+-- Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core) are **prototypes**
 +- Public illustrative demo: Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html
- - Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core) are **prototypes**
++- Personal projects (Client Studio, Active Companion, Faultline) are **prototypes**
  
  Industry buckets are generic. No implied past clients per industry.
+ 
+diff --git a/package.json b/package.json
+index e7757f2..2586901 100644
+--- a/package.json
++++ b/package.json
+@@ -8,7 +8,8 @@
+     "build": "vite build",
+     "preview": "vite preview",
+     "lint": "eslint .",
+-    "test": "node src/quiz-session.test.mjs"
++    "test": "node src/quiz-session.test.mjs",
++    "test:focus": "node scripts/focus-regression.mjs"
+   },
+   "devDependencies": {
+     "@vitejs/plugin-react": "^4.7.0",
+diff --git a/portfolio-layout.css b/portfolio-layout.css
+new file mode 100644
+index 0000000..fc4f512
 --- /dev/null
 +++ b/portfolio-layout.css
 @@ -0,0 +1 @@
 +.app-shell{width:min(100%,760px);padding:24px}.quiz-intro{max-width:58ch;margin:auto}.quiz-progress{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--muted);font-size:14px;margin-bottom:16px}.question-prompt{font-size:20px;width:100%}.option-chip{min-height:56px}@media(min-width:680px){.option-grid{gap:12px}.result-row{grid-template-columns:150px minmax(0,1fr);gap:16px}}
 \ No newline at end of file
+diff --git a/scripts/focus-regression.mjs b/scripts/focus-regression.mjs
+new file mode 100644
+index 0000000..88377d2
+--- /dev/null
++++ b/scripts/focus-regression.mjs
+@@ -0,0 +1,69 @@
++import assert from 'node:assert/strict';
++import { createRequire } from 'node:module';
++import { mkdir } from 'node:fs/promises';
++
++const require = createRequire(import.meta.url);
++const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
++const url = process.argv[2] || 'http://localhost:4173';
++const browser = await chromium.launch({ headless: true });
++try {
++  for (const viewport of [{ width: 1280, height: 844 }, { width: 390, height: 844 }]) {
++    const context = await browser.newContext({ viewport, isMobile: viewport.width < 600, hasTouch: viewport.width < 600 });
++    const page = await context.newPage();
++    const errors = [];
++    page.on('pageerror', (error) => errors.push(error.message));
++    async function focused(selector, text) {
++      await page.waitForFunction(({ selector, text }) => {
++        const target = document.querySelector(selector);
++        return target && target === document.activeElement && target.textContent.includes(text);
++      }, { selector, text });
++      assert.equal(await page.locator(selector).evaluate((el) => {
++        const rect = el.getBoundingClientRect();
++        return rect.top >= 0 && rect.bottom <= window.innerHeight;
++      }), true, 'focused prompt must be visible');
++    }
++    async function activate(selector) {
++      await page.locator(selector).first().focus();
++      await page.keyboard.press('Enter');
++    }
++    await page.goto(url);
++    await activate('.quiz-intro button');
++    await focused('.question-prompt', 'What industry');
++    if (process.env.SCREENSHOT_DIR) {
++      await mkdir(process.env.SCREENSHOT_DIR, { recursive: true });
++      await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/focus-${viewport.width}.png` });
++    }
++    // The prompt is outside the tab order; Tab must reach the first answer.
++    await page.keyboard.press('Tab');
++    assert.equal(await page.locator('.option-chip').first().evaluate((el) => el === document.activeElement), true);
++    await page.keyboard.press('Enter');
++    await focused('.question-prompt', 'What should');
++    const back = page.getByRole('button', { name: 'Back', exact: true });
++    if (await back.count()) {
++      await back.focus();
++      await page.keyboard.press('Enter');
++      await focused('.question-prompt', 'What industry');
++      await activate('.option-chip');
++      await focused('.question-prompt', 'What should');
++    }
++    await activate('.option-chip');
++    await focused('.question-prompt', "What's the timeline");
++    await page.reload();
++    await focused('.question-prompt', "What's the timeline");
++    await activate('.option-chip');
++    await focused('.result-head', 'Based on your answers');
++    await page.getByRole('button', { name: 'Take quiz again' }).focus();
++    await page.keyboard.press('Enter');
++    await focused('.quiz-title', '');
++    await page.goto(`${url}${url.includes('?') ? '&' : '?'}role=automation`);
++    await activate('.quiz-intro button');
++    await focused('.question-prompt', 'What industry');
++    await activate('.option-chip');
++    await focused('.question-prompt', "What's the timeline");
++    assert.deepEqual(errors, []);
++    console.log(`Focus regression passed at ${viewport.width}×${viewport.height}: keyboard, forward, Back when available, restore, result, restart, prefill`);
++    await context.close();
++  }
++} finally {
++  await browser.close();
++}
+diff --git a/src/components/Quiz.jsx b/src/components/Quiz.jsx
+index bb878ab..b1a85d2 100644
 --- a/src/components/Quiz.jsx
 +++ b/src/components/Quiz.jsx
-@@ -169,6 +169,14 @@
+@@ -39,6 +39,15 @@ export function Quiz({ initialIntent = null }) {
+   }
+ 
+   const skippedRef = useRef(new Set());
++  const quizRef = useRef(null);
++
++  useEffect(() => {
++    const prompt = quizRef.current?.querySelector('.question-prompt, .result-head, .quiz-title');
++    if (prompt) {
++      prompt.tabIndex = -1;
++      prompt.focus();
++    }
++  }, [step]);
+ 
+   useEffect(() => {
+     saveQuizState(getSessionStorage(), {
+@@ -168,7 +177,15 @@ export function Quiz({ initialIntent = null }) {
+   }
  
    return (
-     <div className="quiz-stack">
+-    <div className="quiz-stack">
++    <div className="quiz-stack" ref={quizRef}>
 +      {step > 0 && <nav className="quiz-progress" aria-label="Quiz progress">
 +        <span role="status">{step > questions.length ? 'Your match' : 'Step ' + step + ' of ' + questions.length}</span>
 +        {step > 1 && <button type="button" className="action-button action-secondary" onClick={() => {
@@ -31,9 +156,11 @@
        <div className="quiz-step">{renderStep()}</div>
      </div>
    );
+diff --git a/src/components/Result.jsx b/src/components/Result.jsx
+index 488fa6e..2ac8488 100644
 --- a/src/components/Result.jsx
 +++ b/src/components/Result.jsx
-@@ -209,8 +209,8 @@
+@@ -209,8 +209,8 @@ export function Result({ answers, onRestart, prefilledField = null }) {
          </div>
          <div className="result-row">
            <span className="result-label">Other prototype demo</span>
@@ -44,6 +171,8 @@
            </a>
          </div>
          <p className="result-picks">Personal projects are prototypes, never production.</p>
+diff --git a/src/data.js b/src/data.js
+index 3168722..89dd00d 100644
 --- a/src/data.js
 +++ b/src/data.js
 @@ -5,11 +5,11 @@
@@ -61,7 +190,7 @@
   *     are prototypes — never "production"
   */
  
-@@ -80,7 +80,7 @@
+@@ -80,7 +80,7 @@ export const industryLens = {
    healthcare: {
      lens: "Workflow Automaton Designer",
      experience:
@@ -70,7 +199,7 @@
    },
    industrial: {
      lens: "Integration Engineer",
-@@ -90,7 +90,7 @@
+@@ -90,7 +90,7 @@ export const industryLens = {
    media: {
      lens: "Feature Builder",
      experience:
@@ -79,7 +208,7 @@
    },
    other: {
      lens: "Generalist AI Builder",
-@@ -121,10 +121,10 @@
+@@ -121,10 +121,10 @@ export const intentProject = {
      ],
    },
    feature: {
@@ -92,9 +221,11 @@
        "Use a deterministic preview card so non-devs can see the result instantly.",
      ],
    },
+diff --git a/src/main.jsx b/src/main.jsx
+index 0df5fbb..5c84232 100644
 --- a/src/main.jsx
 +++ b/src/main.jsx
-@@ -2,6 +2,7 @@
+@@ -2,6 +2,7 @@ import React from "react";
  import { createRoot } from "react-dom/client";
  import App from "./App.jsx";
  import "./index.css";
@@ -102,6 +233,8 @@
  
  createRoot(document.getElementById("root")).render(
    <React.StrictMode>
+diff --git a/src/quiz-session.test.mjs b/src/quiz-session.test.mjs
+index e35f36e..d02a377 100644
 --- a/src/quiz-session.test.mjs
 +++ b/src/quiz-session.test.mjs
 @@ -1,4 +1,5 @@
@@ -110,7 +243,7 @@
  import { data, intentProject, industryLens } from './data.js';
  import { intentFromSearch } from './role-context.js';
  import {
-@@ -61,3 +62,7 @@
+@@ -61,3 +62,11 @@ clearQuizState(storage);
  assert.equal(storage.getItem(QUIZ_SESSION_KEY), null, 'restart can clear persisted quiz state');
  
  console.log('quiz session restore, context validation, expiry, and clear tests passed');
@@ -118,3 +251,7 @@
 +const resultSource = readFileSync(new URL('./components/Result.jsx', import.meta.url), 'utf8');
 +assert.doesNotMatch(resultSource + JSON.stringify({ data, intentProject, industryLens }), /promptshield-cyan|AgentSec|PromptShield|prompt-shield/i);
 +assert.match(resultSource, /href="https:\/\/davidpapp.dev\/demos\/task-to-flow\/index.html"/);
++
++const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
++assert.doesNotMatch(readme, /30%|50%|20%|AgentSec|PromptShield/i);
++assert.match(readme, /No weighted score is used/);
