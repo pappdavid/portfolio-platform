@@ -233,21 +233,21 @@ type FeaturedProcess = {
 const FEATURED_PROCESSES: FeaturedProcess[] = [
   {
     pid: '001',
-    name: 'active-companion',
-    runtime: 'scripted replay',
-    line: 'Transcript in, evidence cards with named sources out.',
-    proof: '18 tests in CI',
-    liveUrl: 'https://active-companion-replay.vercel.app',
-    repoUrl: 'https://github.com/pappdavid/active-companion'
+    name: 'order-extract-review',
+    runtime: 'Python',
+    line: 'Validate synthetic orders and inspect the source behind each review exception.',
+    proof: 'offline CI',
+    liveUrl: 'https://pappdavid.github.io/order-extract-review/',
+    repoUrl: 'https://github.com/pappdavid/order-extract-review'
   },
   {
     pid: '002',
-    name: 'faultline',
-    runtime: 'browser model',
-    line: 'Lose a response, see the duplicate a naive retry causes, then replay against an idempotent receiver.',
-    proof: '12 tests in CI',
-    liveUrl: '/faultline/index.html',
-    repoUrl: 'https://github.com/pappdavid/faultline'
+    name: 'llm-stream-normalizer',
+    runtime: 'TypeScript',
+    line: 'Replay synthetic OpenAI, Anthropic and Gemini streams in one event format.',
+    proof: 'offline CI',
+    liveUrl: 'https://pappdavid.github.io/llm-stream-normalizer/',
+    repoUrl: 'https://github.com/pappdavid/llm-stream-normalizer'
   }
 ];
 
@@ -751,7 +751,7 @@ export function LandingContent({
                       ))}
                     </ol>
                     <div className='ps-exit'>
-                      {FEATURED_PROCESSES.length} of {PROJECTS.length} shown{' '}
+                      More work{' '}
                       <button onClick={() => nav('work')} className='ps-more'>
                         ls -la /projects/
                       </button>
