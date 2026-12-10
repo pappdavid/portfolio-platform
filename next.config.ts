@@ -52,6 +52,11 @@ const nextConfig: NextConfig = {
     ];
     return [
       ...demoIndex,
+      ...['skills', 'contact'].map((section) => ({
+        source: `/${section}`,
+        destination: `/#${section}`,
+        permanent: false
+      })),
       ...stale.map((source) => ({
         source,
         destination: '/projects',

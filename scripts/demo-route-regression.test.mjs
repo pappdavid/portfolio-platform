@@ -49,3 +49,25 @@ test('RoleFit assets resolve under the canonical index document URL', () => {
     );
   }
 });
+
+test('direct section routes redirect to home anchors', async () => {
+  const redirects = await nextConfig.redirects();
+  for (const section of ['skills', 'contact']) {
+    assert.ok(
+      redirects.some(
+        (route) =>
+          route.source === `/${section}` &&
+          route.destination === `/#${section}` &&
+          route.permanent === false
+      )
+    );
+    const landing = readFileSync(
+      'src/components/landing/landing-content.tsx',
+      'utf8'
+    );
+    assert.ok(
+      landing.includes(`id='${section}'`),
+      `${section} must have a home section`
+    );
+  }
+});

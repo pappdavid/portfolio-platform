@@ -553,3 +553,41 @@ for (const demo of demoLock.demos) {
     `${demo.slug}: demo source patch hash must match`
   );
 }
+
+const readme = read('README.md');
+assert.doesNotMatch(
+  readme,
+  /field notes|field-note|`SIM`|openrouter\/free/i,
+  'README must describe the current UI and model defaults'
+);
+const modelSource = read('src/lib/openrouter.ts');
+for (const model of [
+  'deepseek/deepseek-v4-flash-0731',
+  'inception/mercury-2.5'
+]) {
+  assert(
+    modelSource.includes(model) && readme.includes(model),
+    `README model default must match code: ${model}`
+  );
+}
+const interview = read(demoBundlePath('self-interview'));
+assert.match(
+  interview,
+  /no degree was awarded/i,
+  'served interview must clarify the unfinished AI degree'
+);
+assert.match(
+  interview,
+  /2024–2026/,
+  'served interview must date the AI studies'
+);
+assert.match(
+  interview,
+  /graduation expected in 2028/,
+  'served interview must date expected graduation'
+);
+assert.match(
+  interview,
+  /Task-to-Flow/,
+  'served interview must point to a working demo'
+);

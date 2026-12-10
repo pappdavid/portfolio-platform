@@ -23,7 +23,7 @@
 
 Personal portfolio site of **David Papp** — AI Solutions Developer at WEBINFORM IT Ltd and studying Econometrics and Data Science at Vrije Universiteit Amsterdam. University studies began in 2024; he changed to this programme in September 2026 and expects to graduate in 2028. The site presents professional experience, open-source projects, a downloadable CV, and a small RAG-grounded assistant, wrapped in a terminal-OS ("DavidOS") visual identity.
 
-Project descriptions distinguish professional production work, public prototypes, local developer tools, and experiments. Decorative terminal status values are explicitly marked `SIM` (simulated), and CI checks recruiter-facing content for consistency.
+Project descriptions distinguish professional production work, public prototypes, local developer tools, and experiments. CI checks recruiter-facing content for consistency.
 
 The three cited projects lead the site:
 
@@ -39,14 +39,14 @@ Built on [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/ne
 
 ## What this repo actually contains
 
-- **Landing page** (`/`) — terminal-OS single-page experience: hero, project filesystem table with expandable case studies, work history, skills, field notes, contact section with a streaming assistant chat.
+- **Landing page** (`/`) — terminal-OS single-page experience: hero, project filesystem table with expandable case studies, work history, skills, contact section with a streaming assistant chat.
 - **Projects** (`/projects`) — project cards with overview / real-source-code-excerpt / architecture-diagram tabs.
 - **Legacy catalogue** (`/saas-projects`) — redirects to `/projects`. The older catalogue data sync remains separate from the public route.
-- **Assistant APIs** — `/api/chat` streams answers plus retrieved-evidence cards from a reviewed portfolio KB; `/api/ama` shares the same KB while retaining deterministic answers for hiring/project identity. On Vercel they default to AI Gateway `deepseek/deepseek-v4-flash-0731` using deployment OIDC; when `OPENROUTER_API_KEY` is present they prefer OpenRouter `openrouter/free`. `PORTFOLIO_CHAT_MODEL` and `PORTFOLIO_OPENROUTER_MODEL` override those defaults.
+- **Assistant APIs** — `/api/chat` streams answers plus retrieved-evidence cards from a reviewed portfolio KB; `/api/ama` shares the same KB while retaining deterministic answers for hiring/project identity. On Vercel they default to AI Gateway `deepseek/deepseek-v4-flash-0731` using deployment OIDC; when `OPENROUTER_API_KEY` is present they prefer OpenRouter `inception/mercury-2.5`. `PORTFOLIO_CHAT_MODEL` and `PORTFOLIO_OPENROUTER_MODEL` override those defaults.
 - **CV** — `public/cv.html` is the source; `public/cv.pdf` is generated from it with headless Chrome (`npm run cv:pdf`).
 - **Dashboard** (`/dashboard`, Clerk-protected) — dashboard shell from the upstream template hosting the MCP, training, referrals, admin and profile pages; not part of the public portfolio. The template's demo chart pages and unused template components have been removed.
 - **Static pages** — `/brand`, `/security`, `/privacy-policy`, `/terms-of-service`.
-- **Redirects** — previously shared routes (`/mcp`, `/training`, `/chat`, `/projects/mcp-sentinel`, `/projects/rag-chat`, `/projects/training`, `/projects/portfolio`, `/about`) redirect to current pages instead of 404ing (see `next.config.ts`).
+- **Redirects** — previously shared routes (`/mcp`, `/training`, `/chat`, `/projects/mcp-sentinel`, `/projects/rag-chat`, `/projects/training`, `/projects/portfolio`, `/about`, `/skills`, `/contact`) redirect to current pages instead of 404ing (see `next.config.ts`).
 
 The assistant KB is built from the reviewed factual profile (`src/lib/ama/corpus.ts`) plus structured project records (`src/data/github-projects-rag.json`). Retrieval uses weighted BM25-style ranking with exact referral-project boosts in `src/lib/chat/knowledge-base.ts`; the corpus is small enough that a vector database would add machinery without improving exact-entity retrieval.
 
@@ -56,9 +56,8 @@ The assistant KB is built from the reviewed factual profile (`src/lib/ama/corpus
 
 - [Faultline](https://davidpapp.dev/faultline/index.html) is an executable browser model of retries and idempotency: lose the request before commit or the response after it, see the duplicate effect of a naive retry, then replay against an idempotent receiver. It makes no real booking or network request. Atomic effect-and-receipt storage is a model assumption. Source: [`public/faultline`](public/faultline); tests: [`scripts/faultline`](scripts/faultline).
 - [Mercury Renderer Study](https://davidpapp.dev/demos/mercury/index.html) plays bundled synthetic full-state snapshots through schema validation and SVG reconciliation. It supports scrubbing, malformed-frame recovery, interruption, and bounded trace export. It does not call a Mercury model or claim measured inference performance.
-- Six engineering field notes explain implementation choices and limits from the public security-tool repositories, with links pinned to reviewed source revisions.
 
-Run `npm run test:showcases` for the demo engine and field-note checks. These are executable portfolio studies, not evidence of customer use or production reliability.
+Run `npm run test:showcases` for the demo engine checks. These are executable portfolio studies, not evidence of customer use or production reliability.
 
 ## Stack
 
@@ -125,15 +124,21 @@ For a CLI build, pass `PORTFOLIO_COMMIT_SHA` with the exact source commit; Git d
 
 ### Vendored demo source
 
-`demos.lock.json` records upstream source revisions and build provenance; it does not promise public access to upstream repositories. When a hosted sample needs a portfolio-specific correction, `source_patch` records the in-repository patch and its SHA256. With authorized upstream source access, apply that patch to the recorded revision, install its locked dependencies and run `npm run build -- --base=./` to reproduce the vendored source changes. Generated JavaScript and source maps retain their build output bytes and are excluded from Prettier.
+`demos.lock.json` pins upstream revisions and cumulative source patches with SHA256 hashes; it does not promise public access to upstream repositories. To rebuild both demos from authorized local checkouts, run:
+
+```bash
+node scripts/vendor-demos.mjs ../self-interview ../rolefit-quiz
+```
+
+The script exports each pinned revision, applies its source patch, installs locked dependencies, runs tests (and Fit-Finder lint), and builds with `npm run build -- --base=./`. It replaces the vendored output and updates patch hashes and build timestamps. Source patches include the portfolio's existing content corrections and UI refinements. Generated JavaScript, CSS and source maps retain their build output bytes and are excluded from Prettier.
 
 ### Visual layout regression
 
-Run `npm run test:visual -- https://EXACT-DEPLOYMENT /tmp/portfolio-visual-evidence` with an existing Playwright installation (`PLAYWRIGHT_MODULE` may name its absolute module path). The check measures opaque reading surfaces, foreground/background contrast, text sizes, viewport overflow, project-panel geometry, demo open/close states and transcript/composer/footer separation at390/768/1180/1366px plus683px reflow. It saves actual screenshots and a JSON receipt outside source. The portfolio-owned `public/demos/self-interview/layout.css` fixes embedding geometry without rewriting upstream demo content or generated bundles.
+Run `npm run test:visual -- https://EXACT-DEPLOYMENT /tmp/portfolio-visual-evidence` with an existing Playwright installation (`PLAYWRIGHT_MODULE` may name its absolute module path). The check measures opaque reading surfaces, foreground/background contrast, text sizes, viewport overflow, project-panel geometry, demo open/close states and transcript/composer/footer separation at390/768/1180/1366px plus683px reflow. It saves actual screenshots and a JSON receipt outside source. The Self-Interview source patch includes the embedding layout stylesheet; Vite includes it in the generated CSS.
 
 ### Hosted UI refinements
 
-The self-interview entry now uses readable ES modules under public/demos/self-interview/src/, recovered from the previously checked-in source map, with opt-in guided playback and a separate transcript/composer layout. Fit-Finder's hosted progress/back/focus changes are retained in patches/demos/rolefit-quiz-ux.patch; this is a host patch, not evidence of a clean upstream rebuild. Task-to-Flow's unbundled source includes an empty state, wrapped examples and result-start anchoring. Active Companion links target the scripted retrieval replay over fictional scenarios; no live microphone or hosted inference is claimed.
+Self-Interview retains opt-in guided playback and a separate transcript/composer layout. Fit-Finder retains progress and back controls. Both are rebuilt from pinned source plus the cumulative patches under `patches/demos/`, rather than changes to generated bundles. Task-to-Flow's unbundled source includes an empty state, wrapped examples and result-start anchoring. Active Companion links target the scripted retrieval replay over fictional scenarios; no live microphone or hosted inference is claimed.
 
 ### Runtime verification and guided playback
 

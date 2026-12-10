@@ -4,14 +4,12 @@
       "slug": "self-interview",
       "repo": "github.com/pappdavid/self-interview",
       "commit": "339939e118f725f28b5254f40aef0785c0391c1d",
-      "built_at": "2026-10-28T20:52:29Z",
+      "built_at": "2026-12-10T12:29:29.965Z",
       "entry": "index.html",
       "source_patch": {
         "path": "patches/demos/self-interview-claims.patch",
-        "sha256": "72e1af8085bc6336054a722830d9bb8b3f97b16100de3570b9b5b35c7580b78e"
-      },
-      "host_ui_source": "public/demos/self-interview/src/main.js",
-      "host_text_note": "Withheld projects replaced by the three cited projects in src/facts.js and src/script-data.js on 17 Nov 2026; the unused upstream bundle was removed."
+        "sha256": "44372d55bc4ac12e5bb59b5405b389b0bcca41623743e1cd65f87024fc5aa557"
+      }
     },
     {
       "slug": "task-to-flow",
@@ -24,37 +22,11 @@
       "slug": "rolefit-quiz",
       "repo": "github.com/pappdavid/rolefit-quiz",
       "commit": "6bbe717bfb078778cbed4d65d0ae01d676aa6511",
-      "built_at": "2026-10-28T20:54:45Z",
+      "built_at": "2026-12-10T12:29:33.929Z",
       "entry": "index.html",
       "source_patch": {
         "path": "patches/demos/rolefit-quiz-claims.patch",
-        "sha256": "dc2b76feb932ddbef032b0365be985a14fa081d48a0ae48dd08bf94beda0484c"
-      },
-      "host_ui_patch": {
-        "path": "patches/demos/rolefit-quiz-ux.patch",
-        "sha256": "03e4a40a42866f783568bab7580ce9d4a5285e1b024387fbf38d8bba17895759"
-      },
-      "host_text_edits": {
-        "file": "public/demos/rolefit-quiz/assets/index-BRM6quGH.js",
-        "reason": "Withheld projects removed from the built bundle on 17 Nov 2026; not a clean upstream rebuild.",
-        "replacements": [
-          {
-            "from": "href:\"https://promptshield-cyan.vercel.app/demo\",target:\"_blank\",rel:\"noreferrer\",children:\"AgentSec Suite\"",
-            "to": "href:\"https://davidpapp.dev/faultline/index.html\",target:\"_blank\",rel:\"noreferrer\",children:\"Faultline\""
-          },
-          {
-            "from": "Client software delivery plus AgentSec Suite, a personal prototype.",
-            "to": "Client software delivery plus Client Studio, a personal prototype."
-          },
-          {
-            "from": "Customer-facing AI feature (AgentSec-style)",
-            "to": "Customer-facing AI feature\","
-          },
-          {
-            "from": "Ship a single guardrail first (prompt-shield style) then expand.",
-            "to": "Ship a single guardrail first, then expand."
-          }
-        ]
+        "sha256": "325c8352c877ed8e92bebf7c0e0061c4b14b834f61eae2bb0f07bb506fdaaf2f"
       }
     }
   ]
