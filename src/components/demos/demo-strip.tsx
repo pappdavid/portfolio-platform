@@ -115,20 +115,6 @@ export function DemoStrip({ roleId }: DemoStripProps) {
         inference.
       </p>
 
-      <p className='sub-note'>
-        <a
-          className='text-[var(--dp-accent)] underline'
-          href='https://client-studio-psi.vercel.app'
-          target='_blank'
-          rel='noopener noreferrer'
-        >
-          Client Studio — source-excerpt demo ↗
-        </a>
-        <br />
-        Fictional intake and reviewed source excerpts; no AI calls. Source is
-        private.
-      </p>
-
       <div className='demo-grid'>
         {demos.map((demo, index) => {
           const isOpen = openId === demo.slug;

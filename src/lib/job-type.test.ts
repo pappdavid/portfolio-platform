@@ -121,7 +121,7 @@ test('prioritization: referral tier first, then job type, then curated order pre
   const projects = [
     { name: 'VoidArch Studio' },
     { name: 'VoidArch Context' },
-    { name: 'Client Studio' },
+    { name: 'Active Companion' },
     { name: 'Faultline' }
   ];
 
@@ -135,7 +135,7 @@ test('prioritization: referral tier first, then job type, then curated order pre
   // original relative order.
   assert.deepEqual(
     byJobType.map((p) => p.name),
-    ['Client Studio', 'Faultline', 'VoidArch Studio', 'VoidArch Context']
+    ['Active Companion', 'Faultline', 'VoidArch Studio', 'VoidArch Context']
   );
 
   const byReferral = prioritizeProjects(projects, {
@@ -144,7 +144,7 @@ test('prioritization: referral tier first, then job type, then curated order pre
   });
   assert.deepEqual(
     byReferral.map((p) => p.name),
-    ['VoidArch Context', 'Client Studio', 'Faultline', 'VoidArch Studio']
+    ['VoidArch Context', 'Active Companion', 'Faultline', 'VoidArch Studio']
   );
 
   // Unknown featured names are ignored and ties keep original order.

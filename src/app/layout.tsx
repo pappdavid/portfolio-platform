@@ -39,7 +39,7 @@ export const metadata: Metadata = {
       process.env.NEXT_PUBLIC_PORTFOLIO_COMMIT_SHA || 'unrecorded'
   },
   description:
-    'Portfolio of David Papp — AI Solutions Developer at WEBINFORM, studying Econometrics and Data Science at VU Amsterdam. University studies began in 2024; changed to this programme in September 2026; graduation expected in 2028.'
+    'Portfolio of David Papp — AI Solutions Developer (contract) at WEBINFORM, studying Econometrics and Data Science at VU Amsterdam. University studies began in 2024; changed to this programme in September 2026; graduation expected in 2028.'
 };
 
 export const viewport: Viewport = {

@@ -25,7 +25,7 @@ export interface JobTypeProfile {
   label: string;
   /** Used in the <title> of the personalized page. */
   metaTitle: string;
-  /** Replaces the hero role line ("AI solution developer" by default). */
+  /** Replaces the hero role line ("AI Solutions Developer" by default). */
   heroRole: string;
   /** Hero tagline shown when no referral override exists. */
   heroTag: string;
@@ -46,7 +46,6 @@ export interface JobTypeProfile {
 
 /** The only project names a profile may feature (regression-guarded). */
 export const CANONICAL_PROJECT_NAMES = [
-  'Client Studio',
   'Active Companion',
   'Faultline',
   'VoidArch Context',
@@ -63,7 +62,7 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'Engineering AI systems end to end — professional LLM delivery backed by hands-on agent infrastructure.',
     focusLine: 'llm systems · agents · rag · typescript',
     pitch:
-      'Tuned for AI engineering roles: professional delivery covers LLM API integration, prompt and context engineering, and backend logic for ERP-integrated systems, while personal lab work covers a source-excerpt company assistant (Client Studio), a scripted-replay retrieval lab (Active Companion), and local-first context infrastructure (VoidArch Context). VU Amsterdam coursework adds machine learning, computational linguistics, and multi-agent systems underneath.',
+      'Tuned for AI engineering roles: professional delivery covers LLM API integration, prompt and context engineering, and backend logic for ERP-integrated systems, while personal lab work covers a scripted-replay retrieval lab (Active Companion) and local-first context infrastructure (VoidArch Context).',
     projectsCta: '[engineering projects]',
     chatGreeting:
       "Session active. Tuned for AI engineering roles — ask about David's professional LLM delivery, the retrieval design behind this assistant, or the VoidArch agent stack.",
@@ -72,9 +71,9 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'what LLM work has David done professionally?',
       'how does the retrieval in this assistant work?',
       'tell me about VoidArch Context',
-      'what ML fundamentals does David study at VU?'
+      'what is David studying at VU?'
     ],
-    featuredProjects: ['Client Studio', 'Active Companion', 'Faultline']
+    featuredProjects: ['Active Companion', 'Faultline']
   },
   'ai-integration': {
     id: 'ai-integration',
@@ -85,7 +84,7 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'Taking AI into ERP-integrated business systems — discovery, solution design, delivery.',
     focusLine: 'erp integrations · llm apis · solution design · delivery',
     pitch:
-      'Tuned for solutions and integration roles: at WEBINFORM IT Ltd David builds internal AI tools and production LLM functionality for web applications and ERP-integrated systems. His work includes client websites and webshops, internal AI systems, user-facing AI functionality, and ERP/AI integrations, alongside discovery, requirements, solution design, client coordination, proposals, and pricing. Repairing an inherited AI-first service included reducing LLM API costs and addressing a prompt/context-injection vulnerability using deterministic validation and human review.',
+      'Tuned for solutions and integration roles: at WEBINFORM IT Ltd (contract), David builds internal AI tools and production LLM functionality for web applications and ERP-integrated systems. His work includes client websites and webshops, internal AI systems, user-facing AI functionality, and ERP/AI integrations, alongside discovery, requirements, solution design, client coordination, proposals, and pricing. Repairing an inherited AI-first service included reducing LLM API costs and addressing a prompt/context-injection vulnerability using deterministic validation and human review.',
     projectsCta: '[delivery case studies]',
     chatGreeting:
       'Session active. Tuned for solutions and integration roles — ask how David runs an ERP + AI integration project or what he delivered at WEBINFORM.',
@@ -96,7 +95,7 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'which stack does David deliver with?',
       'is David available for full-time work?'
     ],
-    featuredProjects: ['Client Studio', 'Faultline', 'Active Companion']
+    featuredProjects: ['Faultline', 'Active Companion']
   },
   automation: {
     id: 'automation',
@@ -118,7 +117,7 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       "what's in David's automation stack?",
       'tell me about VoidArch Studio'
     ],
-    featuredProjects: ['Faultline', 'Client Studio', 'VoidArch Studio']
+    featuredProjects: ['Faultline', 'VoidArch Studio']
   },
   'product-engineering': {
     id: 'product-engineering',
@@ -129,10 +128,10 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'Shipping user-facing AI products end to end — data, APIs, interface.',
     focusLine: 'user-facing ai · next.js · end-to-end delivery',
     pitch:
-      'Tuned for product engineering roles: David builds user-facing AI interfaces and platforms, including client websites and webshops at WEBINFORM, plus public prototypes like Client Studio, a hosted source-excerpt prototype. Delivery stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind. Personal projects are presented honestly as prototypes; production experience comes from client delivery.',
+      'Tuned for product engineering roles: David builds user-facing AI interfaces and platforms, including client websites and webshops at WEBINFORM (contract), plus public prototypes like Faultline, an interactive browser model of retries and idempotency. Delivery stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind. Personal projects are presented honestly as prototypes; production experience comes from client delivery.',
     projectsCta: '[shipped products]',
     chatGreeting:
-      'Session active. Tuned for product engineering roles — ask which products David has shipped or open the Client Studio demo.',
+      'Session active. Tuned for product engineering roles — ask which products David has shipped or open the Faultline demo.',
     chatContextLabel: 'context: reviewed_kb + product profile',
     suggestions: [
       'which products has David shipped?',
@@ -140,7 +139,7 @@ export const JOB_TYPES: Record<JobTypeId, JobTypeProfile> = {
       'what does the delivery stack look like?',
       'what did David build at WEBINFORM?'
     ],
-    featuredProjects: ['Client Studio', 'Active Companion', 'Faultline']
+    featuredProjects: ['Active Companion', 'Faultline']
   }
 };
 
@@ -235,13 +234,13 @@ export function resolveJobTypeFromSearchParams(
 }
 
 /** Baseline strings that keep the no-profile site identical to today's. */
-export const DEFAULT_HERO_ROLE = 'AI solution developer';
+export const DEFAULT_HERO_ROLE = 'AI Solutions Developer';
 export const DEFAULT_FOCUS_LINE = 'ai agents · rag · solution dev';
 export const DEFAULT_SUGGESTIONS = [
   'is David available to start?',
   "what is David's tech stack?",
   'what did David build at WEBINFORM?',
-  'tell me about Client Studio'
+  'tell me about Active Companion'
 ];
 
 export interface JobTypeSiteView {

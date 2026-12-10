@@ -46,12 +46,12 @@ test('referral retrieval query includes role focus and explicitly featured proje
     company: 'Attendi',
     role: 'Machine Learning Engineer',
     focus: ['applied ML', 'Python', 'production AI'],
-    featuredProjects: ['VoidArch Context', 'Client Studio']
+    featuredProjects: ['VoidArch Context', 'Active Companion']
   });
   assert.match(query, /Machine Learning Engineer/);
   assert.match(query, /applied ML/);
   assert.match(query, /VoidArch Context/);
-  assert.match(query, /Client Studio/);
+  assert.match(query, /Active Companion/);
 });
 
 test('referral presentation visibly frames the target without claiming company facts', async () => {
@@ -100,11 +100,11 @@ test('featured referral project chunks are selected in configured order', async 
   const chunks = [
     'Project Name: VoidArch Context\nDetails: context',
     'Project Name: VoidArch Studio\nDetails: studio',
-    'Project Name: Client Studio\nDetails: workspace'
+    'Project Name: Active Companion\nDetails: workspace'
   ];
   const selected = getReferralFeaturedProjectChunks(chunks, {
     company: 'Attendi',
-    featuredProjects: ['Client Studio', 'VoidArch Context']
+    featuredProjects: ['Active Companion', 'VoidArch Context']
   });
   assert.deepEqual(selected, [chunks[2], chunks[0]]);
 });
@@ -112,9 +112,12 @@ test('featured referral project chunks are selected in configured order', async 
 test('chat context names explicitly prioritized referral projects', () => {
   const text = buildReferralChatContext({
     company: 'Attendi',
-    featuredProjects: ['VoidArch Context', 'Client Studio']
+    featuredProjects: ['VoidArch Context', 'Active Companion']
   });
-  assert.match(text, /Prioritized projects: VoidArch Context, Client Studio/);
+  assert.match(
+    text,
+    /Prioritized projects: VoidArch Context, Active Companion/
+  );
 });
 
 test('chat presentation reports the reviewed knowledge base accurately', () => {

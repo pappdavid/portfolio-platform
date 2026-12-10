@@ -4,11 +4,11 @@
       "slug": "self-interview",
       "repo": "github.com/pappdavid/self-interview",
       "commit": "339939e118f725f28b5254f40aef0785c0391c1d",
-      "built_at": "2026-12-10T13:26:45.078Z",
+      "built_at": "2026-12-10T18:56:11.843Z",
       "entry": "index.html",
       "source_patch": {
         "path": "patches/demos/self-interview-claims.patch",
-        "sha256": "a73fe68e86fc86095929b70cf048aceeae3ac79182dbfc0123e7618ab9c6158a"
+        "sha256": "4b0f2f5245a5efa51f541d669c0c0f30a195f90d9f35798d3fa6f522c010099d"
       }
     },
     {
@@ -22,11 +22,11 @@
       "slug": "rolefit-quiz",
       "repo": "github.com/pappdavid/rolefit-quiz",
       "commit": "6bbe717bfb078778cbed4d65d0ae01d676aa6511",
-      "built_at": "2026-12-10T13:26:48.506Z",
+      "built_at": "2026-12-10T18:56:15.196Z",
       "entry": "index.html",
       "source_patch": {
         "path": "patches/demos/rolefit-quiz-claims.patch",
-        "sha256": "4ecacc28aab3a0f3d997d9b88cb9add70d3c545ca6dceff19e46ba4eb6322c54"
+        "sha256": "981676a5f208b540af75a72dd7c1c4f5d8fa6c77698f57583559a6b973933aa9"
       }
     }
   ]

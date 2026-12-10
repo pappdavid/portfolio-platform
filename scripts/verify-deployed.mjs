@@ -116,7 +116,7 @@ const routes = [
   ['/skills', '/#skills', 'skills']
 ];
 const extras = [
-  ['/about', '/', 'about'],
+  ['/about', '/#skills', 'about'],
   ['/brand', '/brand', 'brand'],
   ['/security', '/security', 'security'],
   ['/privacy-policy', '/privacy-policy', 'privacy-policy'],

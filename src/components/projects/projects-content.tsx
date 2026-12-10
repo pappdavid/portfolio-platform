@@ -28,34 +28,6 @@ type Project = {
 
 const projects: Project[] = [
   {
-    id: 'client-studio',
-    title: 'Client Studio',
-    status: 'Personal project: hosted source-excerpt prototype · no AI calls',
-    description:
-      'Company assistant on a Supabase-backed workspace: answers questions from supplied text or Markdown with exact source excerpts. Splits sources into versions, filters internal sources from the customer view on the server, and goes live only after explicit review, approval and activation as a frozen snapshot. Writes are revision-checked and idempotent, and the database is closed to client roles so only the server can read or write.',
-    tags: [
-      'TypeScript',
-      'Next.js',
-      'Supabase',
-      'PostgreSQL',
-      'Lexical retrieval',
-      'Approval workflow'
-    ],
-    liveUrl: 'https://client-studio-psi.vercel.app',
-    tabs: {
-      overview:
-        'Retrieval is lexical and model calls are switched off in the hosted demo. Shown with fictional examples or user-provided material. Source is private.',
-      code: {
-        snippet:
-          'Fictional intake → source-excerpt review → unresolved questions → activation → runtime demo',
-        language: 'text',
-        filename: 'Public source-excerpt workflow'
-      },
-      diagram:
-        'graph TD\n  Intake[Fictional intake] --> Excerpts[Source-excerpt review]\n  Excerpts --> Questions[Unresolved questions]\n  Questions --> Activate[Activate reviewed profile]\n  Activate --> Runtime[Runtime demonstration]'
-    }
-  },
-  {
     id: 'active-companion',
     title: 'Active Companion',
     status: 'Personal project: scripted-replay lab with public source',
@@ -147,8 +119,7 @@ const receipt = run.receipts[key];`,
   {
     id: 'voidarch-context',
     title: 'VoidArch Context',
-    status:
-      'Active development · v0.1 local-first CLI · not a stable npm release',
+    status: 'v0.1 local-first CLI · verification currently failing',
     description:
       'Persistent repo memory, document and code-graph retrieval, local embeddings, and deterministic token-budgeted context packs for coding agents.',
     tags: ['TypeScript', 'SurrealDB', 'Tree-sitter', 'ONNX', 'BM25'],
@@ -180,7 +151,8 @@ voidarch-context context "fix the auth token refresh bug"`,
   {
     id: 'voidarch-studio',
     title: 'VoidArch Studio',
-    status: 'Active development · local orchestration control room',
+    status:
+      'Active development · publicly viewable proprietary source · verification currently failing',
     description:
       'Daemon-owned agent sessions, worktrees, runs, routing, safety hooks, observability, and a Tauri desktop shell.',
     tags: ['TypeScript', 'Node.js', 'PTY', 'WebSocket', 'xterm.js', 'Tauri'],

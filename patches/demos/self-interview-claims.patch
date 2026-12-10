@@ -236,7 +236,7 @@ index 0000000..36595c1
 +  }
 +} finally { await browser.close(); }
 diff --git a/src/facts.js b/src/facts.js
-index faab608..bafcf6e 100644
+index faab608..dabf4ba 100644
 --- a/src/facts.js
 +++ b/src/facts.js
 @@ -10,6 +10,9 @@ export const FACTS = {
@@ -249,7 +249,7 @@ index faab608..bafcf6e 100644
      programmeChanged: "September 2026",
      expectedGraduation: "2028",
      prior: "prior study in artificial intelligence, machine learning, and statistics",
-@@ -24,10 +27,10 @@ export const FACTS = {
+@@ -24,17 +27,17 @@ export const FACTS = {
    },
    stack: ["Next.js", "TypeScript", "Prisma", "Clerk", "Supabase", "Tailwind"],
    liveDemo: {
@@ -259,10 +259,18 @@ index faab608..bafcf6e 100644
 +    url: "https://davidpapp.dev/demos/task-to-flow/index.html"
    },
 -  prototypes: ["VoidArch Context", "VoidArch Studio", "AgentSec Suite", "saas-core"]
-+  prototypes: ["Client Studio", "Active Companion", "Faultline"]
++  prototypes: ["Active Companion", "Faultline"]
  }
- 
+
  /* Source-link map for receipts / fact chips. Each fact that is claimable gets a
+    stable anchor so the UI can surface a visible receipt. */
+ export const SOURCES = {
+   profile: "Personal portfolio profile (verified facts only)",
+-  linkedin: "linkedin.com/in/pappdavid",
++  linkedin: "www.linkedin.com/in/d%C3%A1vid-papp",
+   github: "github.com/pappdavid",
+   resume: "Resume — WEBINFORM IT Ltd (Oct 2024)"
+ }
 @@ -43,6 +46,11 @@ export const SOURCES = {
     Order matters: more specific patterns first. Each intent maps to a fixed
     answer key in the interview script. */
@@ -331,7 +339,7 @@ index faab608..bafcf6e 100644
 +    answer: "trust"
    }
  ]
- 
+
 @@ -100,7 +114,8 @@ export const INTENT_RULES = [
   * @returns {string|null}
   */
@@ -352,7 +360,7 @@ index 3c974a6..18c4f8d 100644
 -import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT } from './script-data.js';
 +import { classifyIntent, FACTS, INTENT_RULES } from './facts.js';
 +import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT, SUGGESTED_QUESTIONS } from './script-data.js';
- 
+
  assert.equal(classifyIntent('What ERP and AI integrations are in the verified profile?'), 'client-work-summary');
 -assert.equal(classifyIntent('Tell me about the live demo'), 'production-vs-prototype');
 +assert.equal(classifyIntent('Tell me about the live demo'), 'demo');
@@ -361,7 +369,7 @@ index 3c974a6..18c4f8d 100644
  assert.equal(classifyIntent('How much does the service cost?'), 'cost-saving');
 @@ -16,3 +16,56 @@ assert.match(getAnswerById('cost-saving').answer, /professional work, not a prot
  assert.doesNotMatch(INTERVIEW_SCRIPT.find((entry) => entry.id === 'production-vs-prototype').answer, /40%/i);
- 
+
  console.log('fact intent boundary and verified integration alias tests passed');
 +
 +for (const question of ['Did David complete the AI BSc?', 'Has he graduated?', 'Did he finish his Artificial Intelligence bachelor?', 'What degree does he have?', 'When is graduation expected?', 'What did he study?', 'Where has he studied artificial intelligence?', 'Tell me about his studies', 'What is his education?', 'Which university does he attend?']) {
@@ -417,7 +425,7 @@ index 3c974a6..18c4f8d 100644
 +]) assert.equal(classifyIntent(question), answer, question);
 +for (const rule of INTENT_RULES) assert.ok(getAnswerById(rule.answer), `${rule.name} must reference an existing answer`);
 diff --git a/src/main.js b/src/main.js
-index 9dd3143..d0f1e8e 100644
+index 9dd3143..f5a2e95 100644
 --- a/src/main.js
 +++ b/src/main.js
 @@ -46,13 +46,11 @@ let autoplayPaused = conversation.autoplayPaused
@@ -425,7 +433,7 @@ index 9dd3143..d0f1e8e 100644
  let manualQueueRunning = false
  let autoplayGeneration = 0
 -let interactionsBusy = false
- 
+
 -function setInteractionsBusy(busy) {
 -  interactionsBusy = busy
 -  input.disabled = busy
@@ -437,9 +445,27 @@ index 9dd3143..d0f1e8e 100644
 +  for (const button of chipsEl.querySelectorAll('button')) button.disabled = scriptTurnActive || manualQueueRunning
    syncClearButton()
  }
- 
-@@ -116,19 +114,24 @@ async function showTyping() {
- 
+
+@@ -98,9 +96,15 @@ function completeAnswer(el, answer, source, id) {
+ /** Attach the receipt chip (visible fact source) to a bubble. */
+ function attachReceipt(el, source) {
+   if (!source) return
+-  const chip = document.createElement('span')
++  const projectSource = source === 'github.com/pappdavid/active-companion'
++  const chip = document.createElement(projectSource ? 'a' : 'span')
+   chip.className = 'receipt'
+-  chip.textContent = `✔ ${source}`
++  chip.textContent = projectSource ? 'Active Companion source ↗' : `✔ ${source}`
++  if (projectSource) {
++    chip.href = `https://${source}`
++    chip.target = '_blank'
++    chip.rel = 'noopener noreferrer'
++  }
+   el.appendChild(chip)
+ }
+
+@@ -116,19 +120,24 @@ async function showTyping() {
+
  /** Play one David answer with a warm typewriter effect + receipt. */
  async function playAnswer(answer, source, id) {
 -  if (conversation.messages.some((message) => message.id === id && message.complete)) return
@@ -463,9 +489,9 @@ index 9dd3143..d0f1e8e 100644
    }
 +  return true
  }
- 
+
  /* Deep link (?role=<rolegroup>): the roles pages can open this demo with
-@@ -159,6 +162,7 @@ async function startAutoplay() {
+@@ -159,6 +168,7 @@ async function startAutoplay() {
      autoplayPaused = true
      conversation = setAutoplayPaused(conversation, true)
      await drainPendingQuestions()
@@ -473,7 +499,7 @@ index 9dd3143..d0f1e8e 100644
      return
    }
    const ctx = roleContextLine()
-@@ -167,7 +171,7 @@ async function startAutoplay() {
+@@ -167,7 +177,7 @@ async function startAutoplay() {
      await sleep(reducedMotion ? 0 : 400)
    }
    for (let index = conversation.autoplayIndex; index < INTERVIEW_SCRIPT.length; index += 1) {
@@ -482,7 +508,7 @@ index 9dd3143..d0f1e8e 100644
      const item = INTERVIEW_SCRIPT[index]
      scriptTurnActive = true
      setInteractionsBusy(true)
-@@ -175,7 +179,13 @@ async function startAutoplay() {
+@@ -175,7 +185,13 @@ async function startAutoplay() {
      persistConversation()
      addMessage('recruiter', item.question, { id: `autoplay:${item.id}:question` })
      await sleep(reducedMotion ? 0 : 400)
@@ -497,7 +523,7 @@ index 9dd3143..d0f1e8e 100644
      conversation = advanceAutoplay(conversation, index + 1)
      conversation = setScriptTurnPending(conversation, false)
      scriptTurnActive = false
-@@ -190,7 +200,9 @@ async function startAutoplay() {
+@@ -190,7 +206,9 @@ async function startAutoplay() {
      await sleep(reducedMotion ? 0 : 500)
    }
    scriptTurnActive = false
@@ -505,9 +531,9 @@ index 9dd3143..d0f1e8e 100644
    syncClearButton()
 +  if (conversation.pendingQuestions.length) await drainPendingQuestions()
  }
- 
+
  /* --- visitor interaction ------------------------------------------------- */
-@@ -202,13 +214,16 @@ function renderChips(list) {
+@@ -202,13 +220,16 @@ function renderChips(list) {
      b.type = 'button'
      b.className = 'chip'
      b.textContent = text
@@ -519,14 +545,14 @@ index 9dd3143..d0f1e8e 100644
      chipsEl.appendChild(b)
    }
  }
- 
+
  async function handleUserQuestion(text) {
 -  if (interactionsBusy) return
 +
    const question = text.trim().slice(0, 280)
    if (!question) return
    const id = createInteractionId()
-@@ -257,11 +272,18 @@ async function drainPendingQuestions() {
+@@ -257,11 +278,18 @@ async function drainPendingQuestions() {
          }
        }
        conversation = removePendingQuestion(conversation, question.id)
@@ -544,8 +570,8 @@ index 9dd3143..d0f1e8e 100644
 +    scrollDown()
    }
  }
- 
-@@ -269,12 +291,16 @@ function restartConversation() {
+
+@@ -269,12 +297,16 @@ function restartConversation() {
    if (scriptTurnActive || manualQueueRunning) return
    autoplayGeneration += 1
    autoplayStarted = false
@@ -563,12 +589,12 @@ index 9dd3143..d0f1e8e 100644
 +  persistConversation()
 +  input.focus({ preventScroll: true })
  }
- 
+
  for (const message of conversation.messages) {
-@@ -289,5 +315,34 @@ form.addEventListener('submit', (e) => {
+@@ -289,5 +321,34 @@ form.addEventListener('submit', (e) => {
  })
  clearButton.addEventListener('click', restartConversation)
- 
+
 +input.addEventListener('input', () => {
 +  input.setCustomValidity('')
 +  if (!input.value.trim()) return
@@ -602,23 +628,33 @@ index 9dd3143..d0f1e8e 100644
 +if (!conversation.messages.length) addMessage('david', 'Ask about David’s work, stack, or projects. Answers use reviewed facts. The guided interview is optional.', { id: 'welcome' })
 +if (conversation.pendingQuestions.length) drainPendingQuestions()
 diff --git a/src/script-data.js b/src/script-data.js
-index afbb87b..01f4890 100644
+index afbb87b..1007afe 100644
 --- a/src/script-data.js
 +++ b/src/script-data.js
+@@ -6,7 +6,7 @@ export const INTERVIEW_SCRIPT = [
+   {
+     id: "experience",
+     question: "Is he junior?",
+-    answer: "I joined WEBINFORM IT Ltd as an AI Solutions Developer in October 2024. My university studies began in 2024 in a different programme; I changed to Econometrics and Data Science at VU Amsterdam in September 2026 and expect to graduate in 2028. I also have prior study in artificial intelligence, machine learning, and statistics, and I flag what is production versus prototype so you're never guessing.",
++    answer: "I joined WEBINFORM IT Ltd as an AI Solutions Developer (contract) in October 2024. My university studies began in 2024 in a different programme; I changed to Econometrics and Data Science at VU Amsterdam in September 2026 and expect to graduate in 2028. I also have prior study in artificial intelligence, machine learning, and statistics, and I flag what is production versus prototype so you're never guessing.",
+     source: "WEBINFORM IT Ltd · VU Amsterdam",
+     tags: ["experience"]
+   },
 @@ -20,14 +20,14 @@ export const INTERVIEW_SCRIPT = [
    {
      id: "production-vs-prototype",
      question: "What's actually production vs prototype?",
 -    answer: "At WEBINFORM IT, I contribute to client ERP/AI integrations and related internal and user-facing systems. My personal projects — VoidArch Context, VoidArch Studio, AgentSec Suite, and saas-core — are prototypes. AgentSec Suite has a public live demo you can click through right now.",
-+    answer: "At WEBINFORM IT, I contribute to client ERP/AI integrations and related internal and user-facing systems. My personal projects — Client Studio, Active Companion, and Faultline — are prototypes.",
-     source: "Project inventory",
+-    source: "Project inventory",
++    answer: "On contract at WEBINFORM IT, I contribute to client ERP/AI integrations and related internal and user-facing systems. My personal projects, including Active Companion and Faultline, are prototypes.",
++    source: "github.com/pappdavid/active-companion",
      tags: ["prototypes"]
    },
    {
      id: "cost-saving",
      question: "Can he actually save us money?",
 -    answer: "One candidate-reported professional result: after I repaired an inherited AI-first service instead of rebuilding it, LLM API costs were roughly 40% lower. This is professional work, not a prototype. I keep 'roughly' because the figure is approximate.",
-+    answer: "One candidate-reported professional result: I repaired an inherited AI-first service by reverse-engineering undocumented integrations, fixing architecture and security issues, and reducing LLM API costs. This is professional work, not a prototype; no quantified saving is claimed.",
++    answer: "One candidate-reported professional result: I repaired an inherited AI-first service by reverse-engineering undocumented integrations, fixing architecture and security issues, and improving LLM API cost efficiency. This is professional work, not a prototype; no quantified saving is claimed.",
      source: "Inherited AI service repair",
      tags: ["cost-saving"]
    },
@@ -644,3 +680,23 @@ index afbb87b..01f4890 100644
      tags: ["demo"]
    },
    {
+diff --git a/src/styles.css b/src/styles.css
+index 5252e3d..898a45d 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -159,13 +159,11 @@ header p {
+   padding: 8px 12px 4px;
+   display: flex;
+   gap: 8px;
+-  overflow-x: auto;
+-  scrollbar-width: none;
++  flex-wrap: wrap;
+ }
+-.chips::-webkit-scrollbar { display: none; }
+
+ .chip {
+-  flex-shrink: 0;
++  max-width: 100%;
+   background: var(--chip-bg);
+   border: 1px solid var(--chip-border);
+   color: var(--ink);

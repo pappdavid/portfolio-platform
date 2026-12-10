@@ -56,10 +56,12 @@ function addAssistantBubble(matchedPattern, isFallback, record) {
   const node = tpl.content.firstElementChild.cloneNode(true);
   const bubble = node.querySelector(".bubble-bot");
 
+  const flowName = matchedPattern.title.split("→")[0].trim().toLowerCase();
+  const article = /^[aeiou]/.test(flowName) ? "an" : "a";
   const confirm = node.querySelector(".confirm");
   confirm.textContent = isFallback
     ? `I don't know that exact task yet — but the closest thing I see is: ${matchedPattern.title.toLowerCase()}. Here's what that flow looks like:`
-    : `I see a ${matchedPattern.title.split("→")[0].trim().toLowerCase()} flow. Here's how it could work:`;
+    : `I see ${article} ${flowName} flow. Here's how it could work:`;
 
   // Build flow steps (staggered).
   const flow = node.querySelector(".flow");

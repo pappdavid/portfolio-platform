@@ -21,17 +21,16 @@
 
 ## About
 
-Personal portfolio site of **David Papp** — AI Solutions Developer at WEBINFORM IT Ltd and studying Econometrics and Data Science at Vrije Universiteit Amsterdam. University studies began in 2024; he changed to this programme in September 2026 and expects to graduate in 2028. The site presents professional experience, open-source projects, a downloadable CV, and a small RAG-grounded assistant, wrapped in a terminal-OS ("DavidOS") visual identity.
+Personal portfolio site of **David Papp** — AI Solutions Developer (contract) at WEBINFORM IT Ltd and studying Econometrics and Data Science at Vrije Universiteit Amsterdam. University studies began in 2024; he changed to this programme in September 2026 and expects to graduate in 2028. The site presents professional experience, open-source projects, a downloadable CV, and a small RAG-grounded assistant, wrapped in a terminal-OS ("DavidOS") visual identity.
 
 Project descriptions distinguish professional production work, public prototypes, local developer tools, and experiments. CI checks recruiter-facing content for consistency.
 
-The three cited projects lead the site:
+Working prototypes lead the site:
 
-- **Client Studio**: hosted source-excerpt prototype of a company assistant on a Supabase-backed workspace. The hosted demo makes no AI calls, and the source is private. [Live demo](https://client-studio-psi.vercel.app/)
 - **Active Companion**: scripted-replay lab with public source. [Source](https://github.com/pappdavid/active-companion) · [Replay](https://active-companion-replay.vercel.app/)
 - **Faultline**: executable browser model of retries and idempotency, with public MIT source in its own repository, [pappdavid/faultline](https://github.com/pappdavid/faultline); the copy served by this site lives in [`public/faultline`](public/faultline). [Live](https://davidpapp.dev/faultline/index.html)
 
-VoidArch Context (public source, active development v0.1) and VoidArch Studio (active development) follow them with their current status. VoidArch Router has private source and no public repository.
+VoidArch Context (public source, v0.1, verification currently failing) and VoidArch Studio (active development, publicly viewable proprietary source, verification currently failing) follow the working demos. VoidArch Router has private source and no public repository.
 
 Built on [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) (MIT); the original copyright notice is kept in [LICENSE](LICENSE).
 
@@ -147,4 +146,4 @@ The guided self-interview is optional. Typing a question pauses playback, and Re
 
 ### CV project links
 
-Direct case-study anchors: `/projects#client-studio`, `/projects#active-companion`, `/projects#faultline`, `/projects#voidarch-context`, and `/projects#voidarch-router`. The home `#projects` alias reaches the visible project list. VoidArch Router descriptions are grounded in its private repository README and package manifest; no public repository, live adapter integration, or hosted execution is claimed.
+Direct case-study anchors: `/projects#active-companion`, `/projects#faultline`, `/projects#voidarch-context`, and `/projects#voidarch-router`. The home `#projects` alias reaches the visible project list. VoidArch Router descriptions are grounded in its private repository README and package manifest; no public repository, live adapter integration, or hosted execution is claimed.

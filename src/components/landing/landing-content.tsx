@@ -122,23 +122,6 @@ type Project = {
 
 const PROJECTS: Project[] = [
   {
-    name: 'Client Studio',
-    stage: 'BETA',
-    mod: '2026-10',
-    badge: 'private',
-    desc: 'Hosted source-excerpt prototype; the hosted demo makes no AI calls',
-    body: 'Company assistant on a Supabase-backed workspace: answers questions from supplied text or Markdown with exact source excerpts. Splits sources into versions, filters internal sources from the customer view on the server, and goes live only after explicit review, approval and activation as a frozen snapshot. Writes are revision-checked and idempotent, and the database is closed to client roles so only the server can read or write. Retrieval is lexical and model calls are switched off in the hosted demo. Shown with fictional examples or user-provided material. Source is private.',
-    tech: [
-      'TypeScript',
-      'Next.js',
-      'Supabase',
-      'PostgreSQL',
-      'Lexical retrieval',
-      'Approval workflow'
-    ],
-    liveUrl: 'https://client-studio-psi.vercel.app'
-  },
-  {
     name: 'Active Companion',
     stage: 'BETA',
     mod: '2026-10',
@@ -192,7 +175,7 @@ const PROJECTS: Project[] = [
     stage: 'BETA',
     mod: '2026-07',
     badge: 'live',
-    desc: 'Local-first memory, repo-query, code-graph, vector retrieval, and token-budgeted context packs for coding agents',
+    desc: 'v0.1 · verification currently failing · local-first repository memory and context packs',
     body: 'A standalone, agent-neutral context engine for Claude Code, Codex, and other coding agents. It indexes repository files and documentation into embedded SurrealDB, builds a Tree-sitter code graph, stores durable decisions and lessons, supports local ONNX embeddings, and fuses the available channels into a deterministic token-budgeted context pack. It runs locally without Docker or Python; semantic retrieval requires an explicit embedding pass and the embedded database is single-process.',
     tech: [
       'TypeScript',
@@ -211,7 +194,7 @@ const PROJECTS: Project[] = [
     stage: 'WIP',
     mod: '2026-07',
     badge: 'wip',
-    desc: 'Local orchestration control room for agent sessions, worktrees, runs, routing, hooks, and observability',
+    desc: 'Active development · publicly viewable proprietary source · verification currently failing',
     body: 'The active orchestration layer built on VoidArch Context. The current implementation includes a localhost web dashboard, daemon-owned PTY sessions for Claude, Codex, and shell, worktree and run management, session transcripts and resume metadata, safety hooks, and a thin Tauri desktop shell. Studio is in active development and is not presented as a released hosted product.',
     tech: [
       'TypeScript',
@@ -234,7 +217,7 @@ const PROJECTS: Project[] = [
   }
 ];
 
-// The three projects applications cite, shown on the first screen as a
+// Working proofs on the first screen, shown as a
 // process list. Every field is a checkable fact: the runtime says what kind
 // of thing the demo is, and the proof line names tests a reader can find.
 type FeaturedProcess = {
@@ -250,14 +233,6 @@ type FeaturedProcess = {
 const FEATURED_PROCESSES: FeaturedProcess[] = [
   {
     pid: '001',
-    name: 'client-studio',
-    runtime: 'hosted, no AI calls',
-    line: 'Answers from supplied text with exact source excerpts. Review, approve, then activate a frozen snapshot.',
-    proof: '65 tests',
-    liveUrl: 'https://client-studio-psi.vercel.app'
-  },
-  {
-    pid: '002',
     name: 'active-companion',
     runtime: 'scripted replay',
     line: 'Transcript in, evidence cards with named sources out.',
@@ -266,7 +241,7 @@ const FEATURED_PROCESSES: FeaturedProcess[] = [
     repoUrl: 'https://github.com/pappdavid/active-companion'
   },
   {
-    pid: '003',
+    pid: '002',
     name: 'faultline',
     runtime: 'browser model',
     line: 'Lose a response, see the duplicate a naive retry causes, then replay against an idempotent receiver.',
@@ -526,7 +501,7 @@ export function LandingContent({
           {localTime && (
             <>
               <span
-                className='sb-item'
+                className='sb-item sb-clock'
                 title='Current time in Rotterdam, where David works'
               >
                 <span className='sb-k'>ROTTERDAM:</span>
@@ -818,8 +793,8 @@ export function LandingContent({
                         <td className='mk'>CURRENTLY</td>
                         <td className='ms'>:</td>
                         <td className='mv'>
-                          building AI solutions at WEBINFORM &amp; studying
-                          Econometrics and Data Science at VU Amsterdam
+                          building AI solutions at WEBINFORM (contract) &amp;
+                          studying Econometrics and Data Science at VU Amsterdam
                         </td>
                       </tr>
                       <tr>
@@ -828,9 +803,9 @@ export function LandingContent({
                         <td className='mv'>Full-time</td>
                       </tr>
                       <tr>
-                        <td className='mk'>WORK MODE</td>
+                        <td className='mk'>BASED IN</td>
                         <td className='ms'>:</td>
-                        <td className='mv'>Remote / Hybrid / On-site</td>
+                        <td className='mv'>Rotterdam, Netherlands</td>
                       </tr>
                       <tr>
                         <td className='mk'>LANGUAGES</td>
@@ -1213,12 +1188,12 @@ function SkillsSection({ pitch }: { pitch?: string | null }) {
         <span className='sec-note'>PROSE</span>
       </div>
       <p className='prose'>
-        I build AI solutions professionally at WEBINFORM — production LLM
-        features, APIs, and automation for web applications and ERP-integrated
-        systems — and, on my own time, local-first context infrastructure and
-        agent orchestration tooling. I began university studies in 2024 and
-        changed to Econometrics and Data Science at VU Amsterdam in September
-        2026; graduation is expected in 2028. I&apos;m looking for full-time AI
+        I build AI solutions at WEBINFORM (contract) — production LLM features,
+        APIs, and automation for web applications and ERP-integrated systems —
+        and, on my own time, local-first context infrastructure and agent
+        orchestration tooling. I began university studies in 2024 and changed to
+        Econometrics and Data Science at VU Amsterdam in September 2026;
+        graduation is expected in 2028. I&apos;m looking for full-time AI
         engineering, AI solutions, integration, automation, or
         agent-infrastructure roles.
       </p>
@@ -1289,13 +1264,6 @@ function SkillsSection({ pitch }: { pitch?: string | null }) {
             (2024–2026, no degree awarded). Changed to this programme in
             September 2026. Expected graduation: 2028
           </div>
-          <ul className='rs-bullets'>
-            <li>
-              <span className='li-mark'>&gt;</span> Coursework includes machine
-              learning, computational linguistics, multi-agent systems, and the
-              mathematics underneath them.
-            </li>
-          </ul>
         </div>
 
         <div className='rs-row'>
@@ -1339,7 +1307,7 @@ function SkillsSection({ pitch }: { pitch?: string | null }) {
         <div className='rs-divider'>{'// CORE SKILLS'}</div>
         <p className='mb-3 text-[10px] text-[var(--dp-text-dim)]'>
           WORK = used in professional client delivery · LAB = personal
-          open-source projects · UNI = university coursework
+          open-source projects
         </p>
         <div className='resume-grid mb-8'>
           <div>
@@ -1384,12 +1352,6 @@ function SkillsSection({ pitch }: { pitch?: string | null }) {
                 <span className='prompt'>●</span> SQL / Postgres
                 <span className='ml-1.5 border border-[var(--accent-muted)] px-1 py-0 text-[9px] font-normal text-[var(--accent-muted)] select-none'>
                   WORK
-                </span>
-              </li>
-              <li>
-                <span className='prompt'>●</span> Machine Learning Foundations
-                <span className='ml-1.5 border border-[var(--dp-border)] px-1 py-0 text-[9px] font-normal text-[var(--dp-text-dim)] select-none'>
-                  UNI
                 </span>
               </li>
               <li>
@@ -1634,7 +1596,7 @@ function ContactSection({
       </div>
       <p className='prose contact-intro whitespace-pre-line'>
         {`I'm open to full-time engineering and AI roles.
-Based in Rotterdam, NL — remote / hybrid.
+Based in Rotterdam, Netherlands.
 Email is fastest.`}
       </p>
 

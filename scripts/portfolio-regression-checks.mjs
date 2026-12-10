@@ -256,7 +256,7 @@ for (const path of RECRUITER_FACING) {
   );
 }
 assert(
-  cvHtml.includes('reducing LLM API costs'),
+  cvHtml.includes('improving LLM API cost efficiency'),
   'cv.html: corrected inherited-service wording'
 );
 assert(
@@ -347,23 +347,24 @@ assert(
   'assistant corpus: personal projects must stay framed as prototypes'
 );
 
-// The three cited projects lead, followed by VoidArch Context and Studio.
+// Working prototypes lead, followed by VoidArch Context and Studio.
 // Withheld projects (AgentSec and its components, saas-core and the six
 // hosted showcases) must not reappear on recruiter-facing surfaces.
 const primaryProjectIds = [
-  'client-studio',
   'active-companion',
   'voidarch-context',
   'voidarch-studio'
 ];
 const primaryProjectNames = [
-  'Client Studio',
   'Active Companion',
   'Faultline',
   'VoidArch Context',
   'VoidArch Studio'
 ];
 const withheldProjectMarkers = [
+  'Client Studio',
+  'client-studio',
+  'VelocityTruth',
   'AgentSec',
   'PromptShield',
   'MCPGuard',
@@ -393,8 +394,8 @@ for (const name of primaryProjectNames) {
   assert(landing.includes(name), `landing page: missing ${name}`);
   assert(corpus.includes(name), `assistant corpus: missing ${name}`);
 }
-// The public CV cites the three projects and none of the withheld ones.
-for (const name of ['Client Studio', 'Active Companion', 'Faultline']) {
+// The public CV cites the two working prototypes and none of the withheld projects.
+for (const name of ['Active Companion', 'Faultline']) {
   assert(cvHtml.includes(name), `CV: missing ${name}`);
 }
 for (const marker of [
@@ -402,7 +403,8 @@ for (const marker of [
   'PromptShield',
   'MCPGuard',
   'saas-core',
-  'CloudShame'
+  'CloudShame',
+  'Client Studio'
 ]) {
   assert(!cvHtml.includes(marker), `CV: withheld project ${marker}`);
 }
@@ -492,8 +494,8 @@ const projectEntries = ragData.filter(
 );
 assert.equal(
   projectEntries.length,
-  4,
-  'RAG data: exactly four project entries required'
+  3,
+  'RAG data: exactly three project entries required'
 );
 assert.deepEqual(
   projectEntries.map((entry) => entry.id),
@@ -507,8 +509,7 @@ const anchoredProjects = {
   faultline: 'https://github.com/pappdavid/faultline',
   'active-companion': 'https://github.com/pappdavid/active-companion',
   'voidarch-context': 'https://github.com/VoidArch-Labs/voidarch-context',
-  'voidarch-router': null,
-  'client-studio': null
+  'voidarch-router': null
 };
 for (const [id, repoUrl] of Object.entries(anchoredProjects)) {
   const entry = projectsSource

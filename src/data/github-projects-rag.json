@@ -1,31 +1,5 @@
 [
   {
-    "id": "client-studio",
-    "name": "Client Studio",
-    "description": "Company assistant on a Supabase-backed workspace: answers questions from supplied text or Markdown with exact source excerpts. Splits sources into versions, filters internal sources from the customer view on the server, and goes live only after explicit review, approval and activation as a frozen snapshot. Writes are revision-checked and idempotent, and the database is closed to client roles so only the server can read or write.",
-    "techStack": [
-      "TypeScript",
-      "Next.js",
-      "React",
-      "Supabase",
-      "PostgreSQL",
-      "REST API",
-      "backend services",
-      "lexical retrieval",
-      "approval workflow"
-    ],
-    "keyFeatures": [
-      "Answers from supplied text or Markdown with exact source excerpts",
-      "Versioned sources",
-      "Server-side filtering of internal sources from the customer view",
-      "Explicit review, approval and activation as a frozen snapshot",
-      "Revision-checked, idempotent writes"
-    ],
-    "architecture": "Next.js application on a Supabase-backed workspace; the database is closed to client roles so only the server can read or write.",
-    "fileStructure": [],
-    "details": "Live demo at https://client-studio-psi.vercel.app/. Retrieval is lexical and model calls are switched off in the hosted demo. Shown with fictional examples or user-provided material. Source is private."
-  },
-  {
     "id": "active-companion",
     "name": "Active Companion",
     "description": "Meeting-assistant lab in Python: a sliding context window, heuristic intent classification and TF-IDF retrieval turn a transcript into evidence cards with named sources. An optional model step keeps only answer bullets that cite a retrieved source title. Includes a server-sent-events API lab and provider-free automated tests, with public MIT-licensed source.",

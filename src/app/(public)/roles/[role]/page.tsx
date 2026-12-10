@@ -22,7 +22,7 @@ const ROLE_DESCRIPTIONS: Record<string, string> = {
   'ai-engineering':
     'End-to-end AI engineering: professional LLM delivery backed by hands-on agent infrastructure.',
   'ai-integration':
-    'AI solutions and ERP integration: discovery, solution design, delivery, and production LLM features at WEBINFORM.',
+    'AI solutions and ERP integration: discovery, solution design, delivery, and production LLM features at WEBINFORM (contract).',
   automation:
     'Workflow automation with LLM APIs, event glue, and fail-closed agent guardrails.',
   'product-engineering':

@@ -1,27 +1,28 @@
 diff --git a/README.md b/README.md
-index 75d613f..6c77d9d 100644
+index 75d613f..03def94 100644
 --- a/README.md
 +++ b/README.md
-@@ -28,7 +28,7 @@ npm run lint
+@@ -28,16 +28,16 @@ npm run lint
  | Intent | `intentProject` | Project name + 3-bullet illustrative plan |
  | Urgency | `urgencySpeed` | Delivery-speed label |
- 
+
 -The result is an illustrative role-alignment summary derived deterministically from industry (30%), intent (50%), and urgency (20%). `computeFit` is an internal demo helper only; it does not establish hiring eligibility or an ATS score.
 +The displayed result uses three independent lookups: industry selects the role lens and experience line, intent selects the project and plan, and urgency selects the delivery-speed label. No weighted score is used. `computeFit` is an unused internal helper; this demo does not establish hiring eligibility or an ATS score.
- 
+
  ## Verified facts that may appear
- 
-@@ -36,8 +36,8 @@ The result is an illustrative role-alignment summary derived deterministically f
+
+ - AI Solutions Developer at WEBINFORM IT Ltd (since Oct 2024)
  - Delivered websites and webshops, internal systems, user-facing software, and ERP/AI integrations
- - Candidate-reported professional result: repairing an inherited AI-first service was associated with **roughly 40%** lower LLM API costs (professional work, not a prototype)
+-- Candidate-reported professional result: repairing an inherited AI-first service was associated with **roughly 40%** lower LLM API costs (professional work, not a prototype)
++- Candidate-reported professional result: repairing an inherited AI-first service included improving LLM API cost efficiency (professional work, not a prototype)
  - Studying Econometrics and Data Science at VU Amsterdam; university studies began in 2024, the programme changed in September 2026, and graduation is expected in 2028
 -- Public live demo: AgentSec / PromptShield at https://promptshield-cyan.vercel.app
 -- Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core) are **prototypes**
 +- Public illustrative demo: Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html
-+- Personal projects (Client Studio, Active Companion, Faultline) are **prototypes**
- 
++- Personal projects (Active Companion, Faultline) are **prototypes**
+
  Industry buckets are generic. No implied past clients per industry.
- 
+
 diff --git a/package.json b/package.json
 index e7757f2..2586901 100644
 --- a/package.json
@@ -125,7 +126,7 @@ index bb878ab..b1a85d2 100644
 +++ b/src/components/Quiz.jsx
 @@ -39,6 +39,15 @@ export function Quiz({ initialIntent = null }) {
    }
- 
+
    const skippedRef = useRef(new Set());
 +  const quizRef = useRef(null);
 +
@@ -136,12 +137,12 @@ index bb878ab..b1a85d2 100644
 +      prompt.focus();
 +    }
 +  }, [step]);
- 
+
    useEffect(() => {
      saveQuizState(getSessionStorage(), {
 @@ -168,7 +177,15 @@ export function Quiz({ initialIntent = null }) {
    }
- 
+
    return (
 -    <div className="quiz-stack">
 +    <div className="quiz-stack" ref={quizRef}>
@@ -157,10 +158,34 @@ index bb878ab..b1a85d2 100644
      </div>
    );
 diff --git a/src/components/Result.jsx b/src/components/Result.jsx
-index 488fa6e..2ac8488 100644
+index 488fa6e..7a37bc8 100644
 --- a/src/components/Result.jsx
 +++ b/src/components/Result.jsx
-@@ -209,8 +209,8 @@ export function Result({ answers, onRestart, prefilledField = null }) {
+@@ -141,7 +141,7 @@ export function Result({ answers, onRestart, prefilledField = null }) {
+     drawLines(ctx, pickLines, pad + innerPad, y + 42, 28);
+     ctx.fillStyle = "#b8c8dc";
+     ctx.font = "18px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+-    ctx.fillText(`Plan timing · ${speed}`, pad + innerPad, y + picksHeight - 30);
++    ctx.fillText(`Example timing · ${speed}`, pad + innerPad, y + picksHeight - 30);
+
+     ctx.textAlign = "center";
+     ctx.fillStyle = "#a8b6c8";
+@@ -190,7 +190,7 @@ export function Result({ answers, onRestart, prefilledField = null }) {
+
+         <div className="result-plan">
+           <p className="result-plan-heading">
+-            Illustrative role alignment <span>Plan timing · {speed}</span>
++            Illustrative role alignment <span>Example timing · {speed}</span>
+           </p>
+           <ul className="result-list">
+             {project.sketch.map((b, i) => <li key={i}>{b}</li>)}
+@@ -204,16 +204,16 @@ export function Result({ answers, onRestart, prefilledField = null }) {
+
+         <hr className="result-divider" />
+         <div className="result-row">
+-          <span className="result-label">Delivery stack</span>
++          <span className="result-label">Example stack for this sketch</span>
+           <span className="result-value">Next.js · TypeScript · Prisma · Clerk · Supabase · Tailwind</span>
          </div>
          <div className="result-row">
            <span className="result-label">Other prototype demo</span>
@@ -170,9 +195,13 @@ index 488fa6e..2ac8488 100644
 +            Task-to-Flow
            </a>
          </div>
-         <p className="result-picks">Personal projects are prototypes, never production.</p>
+-        <p className="result-picks">Personal projects are prototypes, never production.</p>
++        <p className="result-picks">Personal projects are prototypes. Timing is a generic illustration, not an availability or delivery commitment.</p>
+       </section>
+
+       <div className="result-actions">
 diff --git a/src/data.js b/src/data.js
-index 3168722..89dd00d 100644
+index 3168722..260b29c 100644
 --- a/src/data.js
 +++ b/src/data.js
 @@ -5,11 +5,11 @@
@@ -180,22 +209,23 @@ index 3168722..89dd00d 100644
   *  - David Papp — AI Solutions Developer at WEBINFORM IT Ltd (since Oct 2024)
   *  - Client work includes ERP/AI integrations, internal systems, and user-facing software
 - *  - Candidate-reported professional result: repairing an inherited AI-first service was associated with roughly 40% lower LLM API costs; professional work, not a prototype
-+ *  - Candidate-reported professional result: repairing an inherited AI-first service included reducing LLM API costs; professional work, not a prototype
++ *  - Candidate-reported professional result: repairing an inherited AI-first service included improving LLM API cost efficiency; professional work, not a prototype
   *  - University study began in 2024 in a prior programme; changed to Econometrics and Data Science at VU Amsterdam in September 2026; expected graduation 2028; prior study in AI/ML/statistics
-  *  - Delivery stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind
+- *  - Delivery stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind
 - *  - Public live demo: AgentSec Suite at https://promptshield-cyan.vercel.app
 - *  - Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core)
++ *  - Example stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind
 + *  - Public illustrative demo: Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html
-+ *  - Personal projects (Client Studio, Active Companion, Faultline)
++ *  - Personal projects (Active Companion, Faultline)
   *     are prototypes — never "production"
   */
- 
+
 @@ -80,7 +80,7 @@ export const industryLens = {
    healthcare: {
      lens: "Workflow Automaton Designer",
      experience:
 -      "One candidate-reported professional result: repairing an inherited AI-first service was associated with roughly 40% lower LLM API costs. This is professional work, not a prototype.",
-+      "One candidate-reported professional result: repairing an inherited AI-first service included reducing LLM API costs. This is professional work, not a prototype.",
++      "One candidate-reported professional result: repairing an inherited AI-first service included improving LLM API cost efficiency. This is professional work, not a prototype.",
    },
    industrial: {
      lens: "Integration Engineer",
@@ -215,8 +245,9 @@ index 3168722..89dd00d 100644
 -    project: "Customer-facing AI feature (AgentSec-style)",
 +    project: "Customer-facing AI feature",
      sketch: [
-       "Start a Next.js + Tailwind static demo in <1 sprint to validate the interaction.",
+-      "Start a Next.js + Tailwind static demo in <1 sprint to validate the interaction.",
 -      "Ship a single guardrail first (prompt-shield style) then expand.",
++      "Start a Next.js + Tailwind static demo to validate the interaction.",
 +      "Ship a single guardrail first, then expand.",
        "Use a deterministic preview card so non-devs can see the result instantly.",
      ],
@@ -230,7 +261,7 @@ index 0df5fbb..5c84232 100644
  import App from "./App.jsx";
  import "./index.css";
 +import "../portfolio-layout.css";
- 
+
  createRoot(document.getElementById("root")).render(
    <React.StrictMode>
 diff --git a/src/quiz-session.test.mjs b/src/quiz-session.test.mjs
@@ -245,7 +276,7 @@ index e35f36e..d02a377 100644
  import {
 @@ -61,3 +62,11 @@ clearQuizState(storage);
  assert.equal(storage.getItem(QUIZ_SESSION_KEY), null, 'restart can clear persisted quiz state');
- 
+
  console.log('quiz session restore, context validation, expiry, and clear tests passed');
 +
 +const resultSource = readFileSync(new URL('./components/Result.jsx', import.meta.url), 'utf8');

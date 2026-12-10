@@ -1491,6 +1491,11 @@
 }
 
 @media (max-width: 480px) {
+  .sb-clock,
+  .sb-hyper,
+  .sb-repos {
+    display: none;
+  }
   :root {
     --gutter: 12px;
     --sp-6: 16px;

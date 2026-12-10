@@ -113,7 +113,7 @@ jobs:
           python3 - <<'PY'
           import json
           answer = json.load(open('/tmp/projects-answer.json'))['answer'].lower()
-          for name in ['client studio', 'active companion', 'faultline']:
+          for name in ['active companion', 'faultline']:
               assert name in answer, name
           assert 'five separate' not in answer
           PY
@@ -132,11 +132,11 @@ jobs:
           "$CHROME" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage \
             --virtual-time-budget=5000 --dump-dom http://localhost:3000/projects > /tmp/projects-dom.html
           grep -q 'David' /tmp/home-dom.html
-          for name in 'Client Studio' 'Active Companion' 'Faultline' 'VoidArch Context' 'VoidArch Studio'; do
+          for name in 'Active Companion' 'Faultline' 'VoidArch Context' 'VoidArch Studio'; do
             grep -q "$name" /tmp/home-dom.html
             grep -q "$name" /tmp/projects-dom.html
           done
-          ! grep -Eq 'AgentSec Suite|saas-core|promptshield-cyan|-showcase\.vercel\.app' \
+          ! grep -Eq 'Client Studio|AgentSec Suite|saas-core|promptshield-cyan|-showcase\.vercel\.app' \
             /tmp/home-dom.html /tmp/projects-dom.html
           ! grep -Eqi 'thesys-c1-dashboard|THESYS_C1|voidarch-context-portal|Application error|Internal Server Error' \
             /tmp/home-dom.html /tmp/projects-dom.html
