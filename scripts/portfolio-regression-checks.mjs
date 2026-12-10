@@ -364,6 +364,7 @@ const primaryProjectNames = [
 const withheldProjectMarkers = [
   'Client Studio',
   'client-studio',
+  'source-excerpt company assistant',
   'VelocityTruth',
   'AgentSec',
   'PromptShield',

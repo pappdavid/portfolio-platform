@@ -4,7 +4,7 @@ import { ProjectsContent } from '@/components/projects/projects-content';
 export const metadata: Metadata = {
   title: 'Showcase — David Papp',
   description:
-    'Open-source AI-agent security prototypes and developer tools, with real source excerpts and live demos.'
+    'Personal engineering projects with browser demos, source links where available, and local-first developer tools.'
 };
 
 export default function ProjectsPage() {

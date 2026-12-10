@@ -751,7 +751,7 @@ export function LandingContent({
                       ))}
                     </ol>
                     <div className='ps-exit'>
-                      3 of {PROJECTS.length} shown{' '}
+                      {FEATURED_PROCESSES.length} of {PROJECTS.length} shown{' '}
                       <button onClick={() => nav('work')} className='ps-more'>
                         ls -la /projects/
                       </button>

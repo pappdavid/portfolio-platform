@@ -198,6 +198,7 @@ async function verify([path, target, name], device, options, round) {
       await page.screenshot({
         path: join(output, row.screenshot),
         scale: 'css',
+        animations: 'disabled',
         timeout: 10000
       });
     }

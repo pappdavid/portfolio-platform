@@ -253,9 +253,9 @@ export function ProjectsContent() {
             Selected engineering projects
           </h1>
           <p className='mt-4 max-w-2xl text-lg leading-relaxed text-[var(--dp-text-dim)]'>
-            Personal engineering projects: a source-excerpt company assistant, a
-            scripted-replay retrieval lab, an executable idempotency model, and
-            local-first context and orchestration tooling for coding agents.
+            Personal engineering projects: a scripted retrieval replay, an
+            executable idempotency model, a synthetic rendering study, and
+            local-first context and orchestration tools for coding agents.
             Public links are shown where repositories or live demos are
             available.
           </p>
