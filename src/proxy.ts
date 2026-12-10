@@ -1,9 +1,13 @@
 import { clerkMiddleware, createRouteMatcher } from '@clerk/nextjs/server';
-import { NextRequest, NextResponse } from 'next/server';
+import {
+  NextResponse,
+  type NextFetchEvent,
+  type NextRequest
+} from 'next/server';
 
 const isProtectedRoute = createRouteMatcher(['/dashboard(.*)']);
 
-const clerkEnabled = !!process.env.CLERK_SECRET_KEY;
+const usesClerk = createRouteMatcher(['/auth(.*)', '/(api|trpc)(.*)']);
 
 // When the Clerk secret key is absent, export a pass-through middleware so
 // clerkMiddleware never runs (avoids the keyless "claim your application"
@@ -15,14 +19,21 @@ function privacyResponse() {
   return response;
 }
 
-const handler = clerkEnabled
+const clerkHandler = process.env.CLERK_SECRET_KEY
   ? clerkMiddleware(async (auth, req: NextRequest) => {
       if (isProtectedRoute(req)) await auth.protect();
       return privacyResponse();
     })
-  : privacyResponse;
+  : null;
 
-export default handler;
+export default function proxy(req: NextRequest, event: NextFetchEvent) {
+  // Clerk can redirect for session synchronization before auth.protect runs.
+  if (clerkHandler && (isProtectedRoute(req) || usesClerk(req))) {
+    return clerkHandler(req, event);
+  }
+  return privacyResponse();
+}
+
 export const config = {
   matcher: [
     // Skip Next.js internals and all static files, unless found in search params

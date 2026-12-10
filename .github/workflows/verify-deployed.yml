@@ -23,6 +23,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
+      - name: Install Chromium for signed-out checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/portfolio-browser" playwright
+          "$RUNNER_TEMP/portfolio-browser/node_modules/.bin/playwright" install --with-deps chromium
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/portfolio-browser/node_modules/playwright" >> "$GITHUB_ENV"
       - name: Verify revision and public routes
         env:
           DEPLOYMENT_URL: ${{ inputs.deployment_url }}
