@@ -1,8 +1,75 @@
-diff --git a/src/facts.js b/src/facts.js
-index faab608..f083a49 100644
+--- a/index.html
++++ b/index.html
+@@ -6,6 +6,7 @@
+   <title>David Papp — Self Interview</title>
+   <meta name="description" content="A portfolio site that interviews itself for recruiters." />
+   <link rel="stylesheet" href="/src/styles.css" />
++  <link rel="stylesheet" href="./layout.css">
+ </head>
+ <body>
+   <div class="app">
+--- /dev/null
++++ b/layout.css
+@@ -0,0 +1,47 @@
++/* Portfolio-owned embedding layout; leaves upstream content and bundles intact.
++   The transcript has its own row so input and contact never cover an answer. */
++html, body {
++  height: 100%;
++  overflow: hidden;
++}
++.app {
++  height: 100dvh;
++  min-height: 0;
++  display: grid;
++  grid-template-rows: auto minmax(0, 1fr) auto auto auto;
++}
++header, .chips, .composer, .contact-link {
++  min-width: 0;
++}
++.chat {
++  min-height: 0;
++  overflow-y: auto;
++  overscroll-behavior-y: contain;
++  scroll-padding-block: 12px;
++}
++.msg {
++  flex-shrink: 0;
++  font-size: 16px;
++  line-height: 1.6;
++  overflow-wrap: anywhere;
++}
++.composer {
++  position: static;
++  background: var(--bg);
++  border-top: 1px solid var(--chip-border);
++}
++.contact-link {
++  display: block;
++  position: static;
++  background: var(--bg);
++  padding: 8px 16px 12px;
++  font-size: 14px;
++  line-height: 1.5;
++  text-align: center;
++  overflow-wrap: anywhere;
++}
++.receipt {
++  font-size: 13px;
++}
++
++.guided-start { padding: 7px 12px; margin-top: 8px; border: 1px solid var(--chip-border); border-radius: 12px; background: var(--bg); color: var(--accent); font: inherit; font-size: 14px; cursor: pointer; }
 --- a/src/facts.js
 +++ b/src/facts.js
-@@ -16,8 +16,8 @@ export const FACTS = {
+@@ -10,31 +10,34 @@
+   education: {
+     degree: "Econometrics and Data Science",
+     previousProgrammeStart: "2024",
++    previousProgramme: "Artificial Intelligence",
++    previousProgrammeEnd: "2026",
++    previousDegreeAwarded: false,
+     programmeChanged: "September 2026",
+     expectedGraduation: "2028",
+     prior: "prior study in artificial intelligence, machine learning, and statistics",
      school: "VU Amsterdam"
    },
    costSaving: {
@@ -13,7 +80,19 @@ index faab608..f083a49 100644
      candidateReported: true,
      context: "professional work, not a prototype",
      neverInflate: true
-@@ -34,7 +34,7 @@ export const FACTS = {
+   },
+   stack: ["Next.js", "TypeScript", "Prisma", "Clerk", "Supabase", "Tailwind"],
+   liveDemo: {
+-    name: "AgentSec Suite",
+-    url: "https://promptshield-cyan.vercel.app"
++    name: "Task-to-Flow",
++    url: "https://davidpapp.dev/demos/task-to-flow/index.html"
+   },
+-  prototypes: ["VoidArch Context", "VoidArch Studio", "AgentSec Suite", "saas-core"]
++  prototypes: ["Client Studio", "Active Companion", "Faultline"]
+ }
+ 
+ /* Source-link map for receipts / fact chips. Each fact that is claimable gets a
     stable anchor so the UI can surface a visible receipt. */
  export const SOURCES = {
    profile: "Personal portfolio profile (verified facts only)",
@@ -22,21 +101,165 @@ index faab608..f083a49 100644
    github: "github.com/pappdavid",
    resume: "Resume — WEBINFORM IT Ltd (Oct 2024)"
  }
-diff --git a/src/facts.test.mjs b/src/facts.test.mjs
-index 3c974a6..f9d090c 100644
+@@ -43,6 +46,16 @@
+    Order matters: more specific patterns first. Each intent maps to a fixed
+    answer key in the interview script. */
+ export const INTENT_RULES = [
++  {
++    name: "education",
++    patterns: ["education", "degree", "university", "school", "student", "studying", "bsc", "bachelor", "artificial intelligence", "graduate", "graduated", "graduation"],
++    answer: "education"
++  },
++  {
++    name: "demo",
++    patterns: ["demo", "see it in action"],
++    answer: "demo"
++  },
+   {
+     name: "junior",
+     patterns: ["junior", "jr", "entry", "entry-level", "beginner"],
+@@ -73,18 +86,13 @@
+   },
+   {
+     name: "stack",
+-    patterns: ["tech stack", "technology", "tools", "framework", "languages"],
++    patterns: ["stack", "tech stack", "technology", "tools", "framework", "languages"],
+     answer: "stack"
+   },
+   {
+     name: "demo",
+     patterns: ["demo", "live demo", "example", "see it in action", "agent"],
+     answer: "demo"
+-  },
+-  {
+-    name: "education",
+-    patterns: ["education", "degree", "university", "school", "student", "studying"],
+-    answer: "education"
+   },
+   {
+     name: "employer",
 --- a/src/facts.test.mjs
 +++ b/src/facts.test.mjs
-@@ -16,3 +16,5 @@ assert.match(getAnswerById('cost-saving').answer, /professional work, not a prot
+@@ -3,7 +3,7 @@
+ import { FALLBACK_ANSWER, getAnswerById, INTERVIEW_SCRIPT } from './script-data.js';
+ 
+ assert.equal(classifyIntent('What ERP and AI integrations are in the verified profile?'), 'client-work-summary');
+-assert.equal(classifyIntent('Tell me about the live demo'), 'production-vs-prototype');
++assert.equal(classifyIntent('Tell me about the live demo'), 'demo');
+ assert.equal(classifyIntent('What has he delivered?'), null, 'the word live must not match inside delivered');
+ assert.equal(classifyIntent('What is his profile?'), null, 'the word live must not match inside profile');
+ assert.equal(classifyIntent('How much does the service cost?'), 'cost-saving');
+@@ -16,3 +16,16 @@
  assert.doesNotMatch(INTERVIEW_SCRIPT.find((entry) => entry.id === 'production-vs-prototype').answer, /40%/i);
  
  console.log('fact intent boundary and verified integration alias tests passed');
 +
-+assert.doesNotMatch(JSON.stringify(FACTS) + JSON.stringify(INTERVIEW_SCRIPT), /40\s*%/i, 'superseded cost percentage must not be restored');
-diff --git a/src/script-data.js b/src/script-data.js
-index afbb87b..795a560 100644
++for (const question of ['Did David complete the AI BSc?', 'Has he graduated?', 'Did he finish his Artificial Intelligence bachelor?', 'What degree does he have?', 'When is graduation expected?']) {
++  assert.equal(classifyIntent(question), 'education', question);
++}
++const education = getAnswerById('education').answer;
++assert.match(education, /Artificial Intelligence.*2024–2026/);
++assert.match(education, /no degree was awarded/i);
++assert.match(education, /Econometrics and Data Science \(BSc\).*September 2026/);
++assert.match(education, /graduation expected in 2028/);
++assert.equal(FACTS.education.previousDegreeAwarded, false);
++assert.match(getAnswerById('demo').answer, /Task-to-Flow/);
++assert.equal(FACTS.liveDemo.url, 'https://davidpapp.dev/demos/task-to-flow/index.html');
++assert.doesNotMatch(JSON.stringify(FACTS) + JSON.stringify(INTERVIEW_SCRIPT), /promptshield-cyan|AgentSec Suite (?:has a public live demo|is publicly reachable)/i);
+--- a/src/main.js
++++ b/src/main.js
+@@ -50,9 +50,9 @@
+ 
+ function setInteractionsBusy(busy) {
+   interactionsBusy = busy
+-  input.disabled = busy
+-  form.querySelector('button[type="submit"]').disabled = busy
+-  for (const button of chipsEl.querySelectorAll('button')) button.disabled = busy
++  input.disabled = false
++  form.querySelector('button[type="submit"]').disabled = false
++  for (const button of chipsEl.querySelectorAll('button')) button.disabled = false
+   syncClearButton()
+ }
+ 
+@@ -208,7 +208,7 @@
+ }
+ 
+ async function handleUserQuestion(text) {
+-  if (interactionsBusy) return
++
+   const question = text.trim().slice(0, 280)
+   if (!question) return
+   const id = createInteractionId()
+@@ -262,6 +262,12 @@
+   } finally {
+     manualQueueRunning = false
+     setInteractionsBusy(false)
++    if (autoplayPaused && conversation.autoplayIndex < INTERVIEW_SCRIPT.length) {
++      guided.hidden = false
++      guided.textContent = conversation.autoplayIndex > 0 ? 'Resume guided interview' : 'Start guided interview'
++    }
++    input.focus({ preventScroll: true })
++    scrollDown()
+   }
+ }
+ 
+@@ -269,12 +275,16 @@
+   if (scriptTurnActive || manualQueueRunning) return
+   autoplayGeneration += 1
+   autoplayStarted = false
+-  autoplayPaused = false
++  autoplayPaused = true
+   clearConversationState(storage)
+-  conversation = createConversationState(role)
++  conversation = setAutoplayPaused(createConversationState(role), true)
+   chat.replaceChildren()
+   setInteractionsBusy(false)
+-  startAutoplay()
++  guided.hidden = false
++  guided.textContent = 'Start guided interview'
++  addMessage('david', 'Ask about David’s work, stack, or projects. Answers use reviewed facts. The guided interview is optional.', { id: 'welcome' })
++  persistConversation()
++  input.focus({ preventScroll: true })
+ }
+ 
+ for (const message of conversation.messages) {
+@@ -290,4 +300,24 @@
+ clearButton.addEventListener('click', restartConversation)
+ 
+ renderChips(SUGGESTED_QUESTIONS)
+-startAutoplay()
++
++// Guided playback is opt-in; visitors can ask questions immediately.
++conversation = setAutoplayPaused(conversation, true)
++autoplayPaused = true
++persistConversation()
++const guided = document.createElement('button')
++guided.type = 'button'
++guided.className = 'guided-start'
++guided.textContent = conversation.autoplayIndex > 0 ? 'Resume guided interview' : 'Start guided interview'
++guided.hidden = conversation.autoplayIndex >= INTERVIEW_SCRIPT.length
++guided.addEventListener('click', () => {
++  guided.hidden = true
++  autoplayStarted = false
++  autoplayPaused = false
++  conversation = setAutoplayPaused(conversation, false)
++  persistConversation()
++  startAutoplay()
++})
++document.querySelector('header').appendChild(guided)
++if (!conversation.messages.length) addMessage('david', 'Ask about David’s work, stack, or projects. Answers use reviewed facts. The guided interview is optional.', { id: 'welcome' })
++if (conversation.pendingQuestions.length) drainPendingQuestions()
 --- a/src/script-data.js
 +++ b/src/script-data.js
-@@ -27,7 +27,7 @@ export const INTERVIEW_SCRIPT = [
+@@ -20,14 +20,14 @@
+   {
+     id: "production-vs-prototype",
+     question: "What's actually production vs prototype?",
+-    answer: "At WEBINFORM IT, I contribute to client ERP/AI integrations and related internal and user-facing systems. My personal projects — VoidArch Context, VoidArch Studio, AgentSec Suite, and saas-core — are prototypes. AgentSec Suite has a public live demo you can click through right now.",
++    answer: "At WEBINFORM IT, I contribute to client ERP/AI integrations and related internal and user-facing systems. My personal projects — Client Studio, Active Companion, and Faultline — are prototypes.",
+     source: "Project inventory",
+     tags: ["prototypes"]
+   },
    {
      id: "cost-saving",
      question: "Can he actually save us money?",
@@ -45,3 +268,25 @@ index afbb87b..795a560 100644
      source: "Inherited AI service repair",
      tags: ["cost-saving"]
    },
+@@ -40,16 +40,16 @@
+   },
+   {
+     id: "education",
+-    question: "Does he actually understand AI, or just glue APIs?",
+-    answer: "My university studies began in 2024 in a different programme. I changed to Econometrics and Data Science at VU Amsterdam in September 2026 and expect to graduate in 2028; I also have prior study in artificial intelligence, machine learning, and statistics. My client work includes ERP/AI integrations.",
+-    source: "VU Amsterdam · ERP/AI integrations",
++    question: "Did David complete the AI BSc?",
++    answer: "No. I studied Artificial Intelligence at VU Amsterdam from 2024–2026; no degree was awarded. My university studies began in 2024, and I changed to Econometrics and Data Science (BSc) at VU Amsterdam in September 2026. That programme is in progress, with graduation expected in 2028.",
++    source: "VU Amsterdam · education history",
+     tags: ["education"]
+   },
+   {
+     id: "demo",
+     question: "Can I see something live right now?",
+-    answer: "Yes — AgentSec Suite is publicly reachable at promptshield-cyan.vercel.app. Click through it yourself; no sales call required. It's a personal project, so: prototype, proudly.",
+-    source: "promptshield-cyan.vercel.app",
++    answer: "Yes — try Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html. It is an illustrative, deterministic workflow prototype; it does not execute real integrations.",
++    source: "davidpapp.dev/demos/task-to-flow/index.html",
+     tags: ["demo"]
+   },
+   {

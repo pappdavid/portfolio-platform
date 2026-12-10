@@ -1,8 +1,52 @@
-diff --git a/src/data.js b/src/data.js
-index 3168722..fd61685 100644
+--- a/README.md
++++ b/README.md
+@@ -36,7 +36,7 @@
+ - Delivered websites and webshops, internal systems, user-facing software, and ERP/AI integrations
+ - Candidate-reported professional result: repairing an inherited AI-first service was associated with **roughly 40%** lower LLM API costs (professional work, not a prototype)
+ - Studying Econometrics and Data Science at VU Amsterdam; university studies began in 2024, the programme changed in September 2026, and graduation is expected in 2028
+-- Public live demo: AgentSec / PromptShield at https://promptshield-cyan.vercel.app
++- Public illustrative demo: Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html
+ - Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core) are **prototypes**
+ 
+ Industry buckets are generic. No implied past clients per industry.
+--- /dev/null
++++ b/portfolio-layout.css
+@@ -0,0 +1 @@
++.app-shell{width:min(100%,760px);padding:24px}.quiz-intro{max-width:58ch;margin:auto}.quiz-progress{display:flex;justify-content:space-between;align-items:center;gap:16px;color:var(--muted);font-size:14px;margin-bottom:16px}.question-prompt{font-size:20px;width:100%}.option-chip{min-height:56px}@media(min-width:680px){.option-grid{gap:12px}.result-row{grid-template-columns:150px minmax(0,1fr);gap:16px}}
+\ No newline at end of file
+--- a/src/components/Quiz.jsx
++++ b/src/components/Quiz.jsx
+@@ -169,6 +169,14 @@
+ 
+   return (
+     <div className="quiz-stack">
++      {step > 0 && <nav className="quiz-progress" aria-label="Quiz progress">
++        <span role="status">{step > questions.length ? 'Your match' : 'Step ' + step + ' of ' + questions.length}</span>
++        {step > 1 && <button type="button" className="action-button action-secondary" onClick={() => {
++          const previous = Math.min(questions.length, step - 1);
++          skippedRef.current.add(questions[previous - 1].id);
++          setStep(previous);
++        }}>{step > questions.length ? 'Change answers' : 'Back'}</button>}
++      </nav>}
+       <div className="quiz-step">{renderStep()}</div>
+     </div>
+   );
+--- a/src/components/Result.jsx
++++ b/src/components/Result.jsx
+@@ -209,8 +209,8 @@
+         </div>
+         <div className="result-row">
+           <span className="result-label">Other prototype demo</span>
+-          <a className="result-value result-link" href="https://promptshield-cyan.vercel.app" target="_blank" rel="noreferrer">
+-            AgentSec Suite
++          <a className="result-value result-link" href="https://davidpapp.dev/demos/task-to-flow/index.html" target="_blank" rel="noreferrer">
++            Task-to-Flow
+           </a>
+         </div>
+         <p className="result-picks">Personal projects are prototypes, never production.</p>
 --- a/src/data.js
 +++ b/src/data.js
-@@ -5,7 +5,7 @@
+@@ -5,11 +5,11 @@
   * HARD-CONSTRAINT facts (verified, no invented data):
   *  - David Papp — AI Solutions Developer at WEBINFORM IT Ltd (since Oct 2024)
   *  - Client work includes ERP/AI integrations, internal systems, and user-facing software
@@ -10,8 +54,14 @@ index 3168722..fd61685 100644
 + *  - Candidate-reported professional result: repairing an inherited AI-first service included reducing LLM API costs; professional work, not a prototype
   *  - University study began in 2024 in a prior programme; changed to Econometrics and Data Science at VU Amsterdam in September 2026; expected graduation 2028; prior study in AI/ML/statistics
   *  - Delivery stack: Next.js, TypeScript, Prisma, Clerk, Supabase, Tailwind
-  *  - Public live demo: AgentSec Suite at https://promptshield-cyan.vercel.app
-@@ -80,7 +80,7 @@ export const industryLens = {
+- *  - Public live demo: AgentSec Suite at https://promptshield-cyan.vercel.app
+- *  - Personal projects (VoidArch Context, VoidArch Studio, AgentSec Suite, saas-core)
++ *  - Public illustrative demo: Task-to-Flow at https://davidpapp.dev/demos/task-to-flow/index.html
++ *  - Personal projects (Client Studio, Active Companion, Faultline)
+  *     are prototypes — never "production"
+  */
+ 
+@@ -80,7 +80,7 @@
    healthcare: {
      lens: "Workflow Automaton Designer",
      experience:
@@ -20,3 +70,51 @@ index 3168722..fd61685 100644
    },
    industrial: {
      lens: "Integration Engineer",
+@@ -90,7 +90,7 @@
+   media: {
+     lens: "Feature Builder",
+     experience:
+-      "Client software delivery plus AgentSec Suite, a personal prototype.",
++      "Client software delivery plus Task-to-Flow, an illustrative workflow prototype.",
+   },
+   other: {
+     lens: "Generalist AI Builder",
+@@ -121,10 +121,10 @@
+     ],
+   },
+   feature: {
+-    project: "Customer-facing AI feature (AgentSec-style)",
++    project: "Customer-facing AI feature",
+     sketch: [
+       "Start a Next.js + Tailwind static demo in <1 sprint to validate the interaction.",
+-      "Ship a single guardrail first (prompt-shield style) then expand.",
++      "Ship a single guardrail first, then expand.",
+       "Use a deterministic preview card so non-devs can see the result instantly.",
+     ],
+   },
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -2,6 +2,7 @@
+ import { createRoot } from "react-dom/client";
+ import App from "./App.jsx";
+ import "./index.css";
++import "../portfolio-layout.css";
+ 
+ createRoot(document.getElementById("root")).render(
+   <React.StrictMode>
+--- a/src/quiz-session.test.mjs
++++ b/src/quiz-session.test.mjs
+@@ -1,4 +1,5 @@
+ import assert from 'node:assert/strict';
++import { readFileSync } from 'node:fs';
+ import { data, intentProject, industryLens } from './data.js';
+ import { intentFromSearch } from './role-context.js';
+ import {
+@@ -61,3 +62,7 @@
+ assert.equal(storage.getItem(QUIZ_SESSION_KEY), null, 'restart can clear persisted quiz state');
+ 
+ console.log('quiz session restore, context validation, expiry, and clear tests passed');
++
++const resultSource = readFileSync(new URL('./components/Result.jsx', import.meta.url), 'utf8');
++assert.doesNotMatch(resultSource + JSON.stringify({ data, intentProject, industryLens }), /promptshield-cyan|AgentSec|PromptShield|prompt-shield/i);
++assert.match(resultSource, /href="https:\/\/davidpapp.dev\/demos\/task-to-flow\/index.html"/);
