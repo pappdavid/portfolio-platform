@@ -214,13 +214,15 @@ assert(
   landing.includes('Sep 2026 — 2028 (Expected)'),
   'landing: current programme dates'
 );
-assert(
-  cvHtml.includes('Sep 2026 – 2028 (expected)'),
-  'cv.html: current programme dates'
+assert.match(
+  cvHtml,
+  /Econometrics and Data Science \(BSc\)<\/span>\s*<span class="date">2026 – 2028 \(expected\)/,
+  'cv.html: current programme with expected graduation'
 );
-assert(
-  cvHtml.includes('changed to this programme in September 2026'),
-  'cv.html: programme change date'
+assert.match(
+  cvHtml,
+  /Artificial Intelligence \(BSc programme\)<\/span>\s*<span class="date">2024 – 2026/,
+  'cv.html: previous studies described as a programme'
 );
 
 for (const path of [
@@ -229,7 +231,6 @@ for (const path of [
   'src/lib/ama/answer.ts',
   'src/lib/ama/corpus.ts',
   'src/data/github-projects-rag.json',
-  'public/cv.html',
   'README.md'
 ]) {
   const source = read(path);
@@ -256,8 +257,8 @@ for (const path of RECRUITER_FACING) {
   );
 }
 assert(
-  cvHtml.includes('improving LLM API cost efficiency'),
-  'cv.html: corrected inherited-service wording'
+  cvHtml.includes('cut its LLM API costs'),
+  'cv.html: qualitative inherited-service cost improvement'
 );
 assert(
   cvHtml.includes('page-break-inside: avoid'),
@@ -395,8 +396,13 @@ for (const name of primaryProjectNames) {
   assert(landing.includes(name), `landing page: missing ${name}`);
   assert(corpus.includes(name), `assistant corpus: missing ${name}`);
 }
-// The public CV cites the two working prototypes and none of the withheld projects.
-for (const name of ['Active Companion', 'Faultline']) {
+// The general public CV uses the approved builder's four work samples only.
+for (const name of [
+  'Active Companion',
+  'LLM Stream Normalizer',
+  'Order Extract Review',
+  'Faultline'
+]) {
   assert(cvHtml.includes(name), `CV: missing ${name}`);
 }
 for (const marker of [
@@ -405,11 +411,41 @@ for (const marker of [
   'MCPGuard',
   'saas-core',
   'CloudShame',
-  'Client Studio'
+  'Client Studio',
+  'VoidArch Context',
+  'VoidArch Studio'
 ]) {
   assert(!cvHtml.includes(marker), `CV: withheld project ${marker}`);
 }
 assert(cvHtml.includes('<title>David Papp - CV</title>'), 'CV: document title');
+assert.match(
+  cvHtml,
+  /<div class="headline">AI Engineer<\/div>/,
+  'CV: public headline'
+);
+const cvProfile = cvHtml.match(/<div class="profile">([\s\S]*?)<\/div>/)?.[1];
+assert(cvProfile, 'CV: profile');
+assert.doesNotMatch(
+  cvProfile,
+  /WEBINFORM|4iG|Logiscool/i,
+  'CV: general profile'
+);
+assert.doesNotMatch(
+  cvHtml,
+  /no degree (?:was )?awarded|RAG prototyping|helped trace|visual block-based tool|active-development/i,
+  'CV: retired language'
+);
+assert.match(
+  cvHtml,
+  /name="viewport" content="width=device-width, initial-scale=1"/,
+  'CV: mobile viewport'
+);
+assert.match(cvHtml, /href="\/cv\.pdf" download=/, 'CV: current PDF download');
+assert.doesNotMatch(
+  cvHtml,
+  /href="tel:/,
+  'CV: preserve the public contact channels'
+);
 for (const path of [
   'src/components/projects/projects-content.tsx',
   'src/components/landing/landing-content.tsx',

@@ -1,423 +1,146 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>David Papp - CV</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&display=swap');
-    
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-    
-    body {
-      background-color: #09090b;
-      color: #e4e4e7;
-      font-family: 'Fira Code', 'SF Mono', 'Cascadia Code', monospace;
-      font-size: 12.5px;
-      line-height: 1.6;
-      padding: 20px;
-      display: flex;
-      justify-content: center;
-    }
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>David Papp - CV</title>
+<meta name="description" content="David Papp’s CV. AI engineering, production language model features, and integrations for business systems.">
+<style>
+@page { size: A4; margin: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #fff; }
+body { font-family: 'Liberation Sans', Arial, Helvetica, sans-serif; font-size: 11pt; line-height: 1.27;
+       color: #1a1a1a; -webkit-font-smoothing: antialiased; }
+.sheet { width: 210mm; height: 297mm; padding: 11.5mm 13.5mm 11mm 13.5mm; overflow: hidden;
+         page-break-after: always; break-after: page; }
+.sheet:last-child { page-break-after: auto; break-after: auto; }
+a { color: #1a1a1a; text-decoration: underline; text-underline-offset: 1.5pt; text-decoration-thickness: .6pt; }
+.nb { white-space: nowrap; }
+h1 { font-size: 22pt; line-height: 1.1; font-weight: 700; color: #1F3A5F; letter-spacing: -.01em; }
+.headline { font-size: 11.6pt; font-weight: 700; margin-top: 3pt; color: #1a1a1a; }
+.contact { font-size: 10pt; margin-top: 4pt; }
+.contact .sep { margin: 0 6pt; color: #666; }
+.sec { margin-top: 8.5pt; }
+.sec-title { font-size: 11pt; font-weight: 700; color: #1F3A5F; text-transform: uppercase; letter-spacing: .05em;
+             border-bottom: .9pt solid #1F3A5F; padding-bottom: 1.6pt; margin-bottom: 5pt; }
+.profile { text-align: left; }
+.skill { margin-bottom: 2.6pt; }
+.skill b { font-weight: 700; }
+.job { margin-bottom: 6pt; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 10pt; }
+.org { font-weight: 700; font-size: 11.4pt; }
+.date { font-size: 10pt; color: #333; white-space: nowrap; }
+.role { margin-bottom: 2pt; }
+.role b { font-weight: 700; }
+ul { list-style: none; }
+li { position: relative; padding-left: 10pt; margin-bottom: 2.2pt; }
+li::before { content: '\2022'; position: absolute; left: 1pt; top: 0; color: #1F3A5F; font-weight: 700; }
+li b { font-weight: 700; }
+.proj { margin-bottom: 6pt; }
+.proj-name { font-weight: 700; font-size: 11.4pt; }
+.proj-links { margin-left: 6pt; font-size: 10pt; }
+.proj-links .dot { margin: 0 4pt; color: #666; }
+.scope { margin-bottom: 2pt; color: #333; }
+.edu { margin-bottom: 6pt; }
+.edu-title { font-weight: 700; font-size: 11.4pt; }
+.edu-school { color: #333; }
+.edu p { margin-top: 1.2pt; }
 
-    .cv-container {
-      width: 100%;
-      max-width: 800px;
-      background: #09090b;
-      border: 1px solid #27272a;
-      padding: 30px;
-      border-radius: 6px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
-      position: relative;
-    }
+/* Site chrome is on-screen only. The printable sheets retain the CV layout. */
+@media screen {
+  html, body { background: #101317; }
+  .cv-frame { max-width: 860px; padding: 18px 20px; margin: 0 auto; }
+  .terminal-bar, .terminal-footer {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px 16px; padding: 9px 14px; border: 1px solid #48525d;
+    color: #b6f5c5; background: #161d22; font: 0.75rem/1.5 ui-monospace, monospace;
+  }
+  .terminal-bar a, .terminal-footer a { color: #b6f5c5; }
+  .terminal-bar .public-status { color: #b6f5c5; }
+  .terminal-bar .download { padding: 4px 8px; border: 1px solid #8ccf9d; font-weight: 700; }
+  .terminal-bar .download:hover { color: #101317; background: #b6f5c5; }
+  .terminal-bar a:focus-visible, .terminal-footer a:focus-visible { outline: 2px solid #b6f5c5; outline-offset: 3px; }
+  .cv-frame .sheet { width: 100%; height: auto; overflow: visible; background: #fff; }
+  .sheet + .sheet { margin-top: 12px; }
+  .profile { text-wrap: pretty; }
+  .sheet a:focus-visible { outline: 2px solid #1f3a5f; outline-offset: 2px; }
+  .terminal-footer nav { display: flex; flex-wrap: wrap; gap: 8px 14px; }
+}
+@media screen and (max-width: 580px) {
+  body { font-size: 1rem; line-height: 1.5; }
+  .cv-frame { padding: 10px 10px 18px; }
+  .terminal-bar, .terminal-footer { padding: 10px 12px; }
+  .terminal-bar .download { padding: 7px 8px; }
+  .cv-frame .sheet { padding: 24px 17px; }
+  .sheet + .sheet { margin-top: 1px; }
+  .contact { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 0.9rem; margin-top: 10px; }
+  .contact .sep { display: none; }
+  .content { overflow-wrap: anywhere; }
+  .nb { white-space: normal; }
+  .row { flex-wrap: wrap; gap: 2px 10px; }
+  .date { white-space: normal; }
+  .sec { margin-top: 20px; }
+  .skill, li { margin-bottom: 5px; }
+  .proj-links { display: inline-flex; gap: 4px; margin-left: 6px; }
+  .proj-links a { display: inline-block; padding: 3px 2px; }
+}
+@media print {
+  .terminal-bar, .terminal-footer { display: none; }
+  .job, .proj, .edu { break-inside: avoid; page-break-inside: avoid; }
+}
+</style>
+</head><body>
+<div class="cv-frame">
+<nav class="terminal-bar" aria-label="CV navigation">
+  <a href="/">SYS.NAME: DAVID_PAPP_CV</a>
+  <span class="public-status">STATUS: OPEN · FULL-TIME</span>
+  <a class="download" href="/cv.pdf" download="David-Papp-CV.pdf">Download PDF</a>
+</nav>
+<main id="cv" aria-label="David Papp’s curriculum vitae">
 
-    a { color: #22c55e; text-underline-offset: 2px; }
-
-    /* Top Status Bar */
-    .status-bar {
-      border: 1px solid #22c55e;
-      color: #22c55e;
-      padding: 6px 12px;
-      margin-bottom: 24px;
-      font-size: 11px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: rgba(34, 197, 94, 0.05);
-      border-radius: 4px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .status-bar span {
-      display: flex;
-      align-items: center;
-    }
-
-    .status-bar .dot {
-      width: 6px;
-      height: 6px;
-      background-color: #22c55e;
-      border-radius: 50%;
-      display: inline-block;
-      margin-right: 6px;
-      box-shadow: 0 0 8px #22c55e;
-    }
-
-    /* Header styling */
-    header {
-      margin-bottom: 24px;
-      border-bottom: 1px dashed #27272a;
-      padding-bottom: 20px;
-    }
-
-    .header-main {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      flex-wrap: wrap;
-      gap: 16px;
-    }
-
-    h1 {
-      color: #ffffff;
-      font-size: 26px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      line-height: 1.2;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
-    }
-
-    .subtitle {
-      color: #22c55e;
-      font-size: 14px;
-      font-weight: 500;
-      margin-top: 4px;
-    }
-
-    .location {
-      color: #a1a1aa;
-      font-size: 12px;
-      margin-top: 4px;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 8px;
-      margin-top: 16px;
-    }
-
-    .contact-item {
-      display: flex;
-      align-items: center;
-      color: #a1a1aa;
-      text-decoration: none;
-    }
-
-    .contact-item::before {
-      content: "- ";
-      color: #22c55e;
-      margin-right: 6px;
-    }
-
-    .contact-item:hover {
-      color: #22c55e;
-    }
-
-    /* Section styling */
-    section {
-      margin-bottom: 24px;
-    }
-
-    .section-title {
-      font-size: 13px;
-      color: #22c55e;
-      font-weight: 700;
-      border-bottom: 1px solid #22c55e;
-      padding-bottom: 4px;
-      margin-bottom: 12px;
-      letter-spacing: 0.05em;
-    }
-
-    /* Capabilities styling */
-    .cap-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .cap-item {
-      display: grid;
-      grid-template-columns: 140px 1fr;
-      gap: 16px;
-    }
-
-    .cap-label {
-      color: #a1a1aa;
-      font-weight: 500;
-    }
-
-    .cap-val {
-      color: #e4e4e7;
-    }
-
-    /* Experience styling */
-    .exp-item {
-      margin-bottom: 16px;
-    }
-
-    .exp-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .exp-title {
-      color: #ffffff;
-    }
-
-    .exp-company {
-      color: #22c55e;
-    }
-
-    .exp-date {
-      color: #71717a;
-      font-size: 12px;
-    }
-
-    .exp-bullets {
-      list-style: none;
-      padding-left: 0;
-    }
-
-    .exp-bullets li {
-      position: relative;
-      padding-left: 16px;
-      margin-bottom: 4px;
-      color: #d4d4d8;
-    }
-
-    .exp-bullets li::before {
-      content: ">";
-      color: #22c55e;
-      position: absolute;
-      left: 0;
-    }
-
-    /* Education styling */
-    .edu-item {
-      margin-bottom: 16px;
-    }
-
-    .edu-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-      font-weight: 500;
-    }
-
-    .edu-degree {
-      color: #ffffff;
-    }
-
-    .edu-school {
-      color: #22c55e;
-    }
-
-    .edu-date {
-      color: #71717a;
-      font-size: 12px;
-    }
-
-    .edu-coursework {
-      color: #a1a1aa;
-      padding-left: 16px;
-    }
-
-    /* Footer styling */
-    footer {
-      margin-top: 32px;
-      border-top: 1px dashed #27272a;
-      padding-top: 16px;
-      text-align: center;
-      font-size: 11px;
-      color: #71717a;
-    }
-
-    footer a {
-      color: #22c55e;
-      text-decoration: none;
-      margin: 0 8px;
-    }
-
-    footer a:hover {
-      text-decoration: underline;
-    }
-
-    /* Print styles */
-    @media print {
-      body {
-        background-color: #09090b !important;
-        color: #e4e4e7 !important;
-        padding: 0 !important;
-        -webkit-print-color-adjust: exact;
-        print-color-adjust: exact;
-      }
-
-      .cv-container {
-        border: none !important;
-        box-shadow: none !important;
-        padding: 12px !important;
-        max-width: 100% !important;
-      }
-
-      .exp-item,
-      .edu-item,
-      .cap-item {
-        break-inside: avoid;
-        page-break-inside: avoid;
-      }
-
-      .section-title {
-        break-after: avoid;
-        page-break-after: avoid;
-      }
-
-      @page {
-        size: A4;
-        margin: 14mm;
-      }
-    }
-  </style>
-</head>
-<body>
-  <div class="cv-container">
-    <div class="status-bar">
-      <span>SYS.NAME: DAVID_PAPP_CV</span>
-      <span><span class="dot"></span>STATUS: OPEN · FULL-TIME</span>
-    </div>
-    
-    <header>
-      <div class="header-main">
-        <div>
-          <h1>DAVID PAPP</h1>
-          <div class="subtitle">AI Solutions Developer</div>
-          <div class="location">Rotterdam area, NL · Available for full-time work</div>
-        </div>
-      </div>
-      <div class="contact-grid">
-        <a href="mailto:contact@davidpapp.dev" class="contact-item">contact@davidpapp.dev</a>
-        <a href="https://davidpapp.dev" class="contact-item" target="_blank">davidpapp.dev</a>
-        <a href="https://www.linkedin.com/in/d%C3%A1vid-papp" class="contact-item" target="_blank">linkedin.com/in/dávid-papp</a>
-        <a href="https://github.com/pappdavid" class="contact-item" target="_blank">github.com/pappdavid</a>
-      </div>
-    </header>
-
-    <section>
-      <div class="section-title">§ 1.0 PROFILE</div>
-      <p>AI Solutions Developer at WEBINFORM IT Ltd (contract, since Oct 2024), building internal AI tools and production LLM functionality for web applications and ERP-integrated systems. Studying Econometrics and Data Science at Vrije Universiteit Amsterdam. University studies began in 2024; changed to this programme in September 2026; graduation expected in 2028. Builds local-first context infrastructure and agent orchestration tooling on the side. Based in the Rotterdam area, NL.</p>
-    </section>
-
-    <section>
-      <div class="section-title">§ 2.0 CAPABILITIES</div>
-      <div class="cap-list">
-        <div class="cap-item">
-          <div class="cap-label">LLMs · Agents:</div>
-          <div class="cap-val">LLM API integration, prompt & context engineering, MCP protocol, RAG prototyping</div>
-        </div>
-        <div class="cap-item">
-          <div class="cap-label">Languages:</div>
-          <div class="cap-val">TypeScript, Python, Rust, SQL, Bash</div>
-        </div>
-        <div class="cap-item">
-          <div class="cap-label">Frontend · UI:</div>
-          <div class="cap-val">Next.js, React, Tailwind CSS</div>
-        </div>
-        <div class="cap-item">
-          <div class="cap-label">Backend · Infra:</div>
-          <div class="cap-val">Postgres, Prisma, Supabase, Clerk, REST APIs, ERP integrations, Vercel, GitHub Actions</div>
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-title">§ 3.0 EXPERIENCE</div>
-
-      <div class="exp-item">
-        <div class="exp-header">
-          <span><span class="exp-title">AI Solutions Developer (contract)</span> | <span class="exp-company">WEBINFORM IT Ltd</span></span>
-          <span class="exp-date">Oct 2024 – Present</span>
-        </div>
-        <ul class="exp-bullets">
-          <li>Build internal AI tools and production LLM functionality for web applications and ERP-integrated systems: APIs, automation, backend logic, and user-facing AI interfaces</li>
-          <li>Recovered an inherited AI-first service by reverse-engineering undocumented integrations, repairing architecture and security issues, and improving LLM API cost efficiency; addressed a prompt/context-injection vulnerability using deterministic validation and human review</li>
-          <li>Delivered client websites and webshops, internal systems, and user-facing AI functionality</li>
-          <li>Two ERP/AI integration projects with direct involvement in discovery, requirements, solution design, client coordination, proposals, and pricing</li>
-        </ul>
-      </div>
-
-      <div class="exp-item">
-        <div class="exp-header">
-          <span><span class="exp-title">Programming Instructor</span> | <span class="exp-company">Logiscool</span></span>
-          <span class="exp-date">Feb 2023 – Jun 2023</span>
-        </div>
-        <ul class="exp-bullets">
-          <li>Taught Python and Unity using pre-made curricula, and taught JavaScript through a visual block-based tool</li>
-        </ul>
-      </div>
-
-      <div class="exp-item">
-        <div class="exp-header">
-          <span><span class="exp-title">Project Assistant</span> | <span class="exp-company">4iG Nyrt.</span></span>
-          <span class="exp-date">Aug 2022 – Aug 2023</span>
-        </div>
-        <ul class="exp-bullets">
-          <li>Drafted a first operating procedure for sorting, tracking, and handoff on a warehouse line, from engineer walkthroughs</li>
-          <li>Helped trace warehouse-line process gaps and logged findings for the engineers; supported sorting and distribution handoffs on the warehouse line</li>
-        </ul>
-      </div>
-    </section>
-
-    <section>
-      <div class="section-title">§ 4.0 SELECTED ENGINEERING PROJECTS</div>
-      <ul class="exp-bullets">
-        <li><strong>Active Companion</strong> — Personal project: scripted-replay lab with public source. Meeting-assistant lab in Python: a sliding context window, heuristic intent classification and TF-IDF retrieval turn a transcript into evidence cards with named sources. An optional model step keeps only answer bullets that cite a retrieved source title. Includes a server-sent-events API lab and provider-free automated tests, with public MIT-licensed source. <a href="https://active-companion-replay.vercel.app/" target="_blank">Replay</a> · <a href="https://github.com/pappdavid/active-companion" target="_blank">Source</a></li>
-        <li><strong>Faultline</strong> — Personal project: executable browser simulation with public source. Executable browser model of retries and idempotency: lose the request before commit or the response after it, see the duplicate effect of a naive retry, then replay against an idempotent receiver. The receiver stores the operation key and payload fingerprint and rejects a changed payload under the same key. Events, receipts and assertions come from a tested in-memory engine with public source. <a href="https://davidpapp.dev/faultline/index.html" target="_blank">Live demo</a></li>
-        <li><strong>VoidArch Context</strong> — local-first repository memory and context engine using embedded SurrealDB, BM25 retrieval, a Tree-sitter code graph, durable memories, and optional local embeddings</li>
-        <li><strong>VoidArch Studio</strong> — active-development local orchestration control room with daemon-owned agent sessions, worktrees, runs, safety hooks, observability, and a Tauri shell</li>
-      </ul>
-    </section>
-
-    <section>
-      <div class="section-title">§ 5.0 EDUCATION</div>
-
-      <div class="edu-item">
-        <div class="edu-header">
-          <span><span class="edu-degree">Econometrics and Data Science</span> | <span class="edu-school">Vrije Universiteit Amsterdam</span></span>
-          <span class="edu-date">Sep 2026 – 2028 (expected)</span>
-        </div>
-        <div class="edu-coursework">
-          University studies since 2024; previously Artificial Intelligence (2024–2026, no degree awarded). Changed programme to Econometrics and Data Science in September 2026.
-        </div>
-      </div>
-    </section>
-
-    <footer>
-      // terminal signature v2.0.26 //
-      <a href="mailto:contact@davidpapp.dev">contact@davidpapp.dev</a> | 
-      <a href="https://davidpapp.dev" target="_blank">davidpapp.dev</a> | 
-      <a href="https://www.linkedin.com/in/d%C3%A1vid-papp" target="_blank">linkedin</a> |
-      <a href="https://github.com/pappdavid" target="_blank">github</a>
-    </footer>
-  </div>
-</body>
-</html>
+<div class="sheet"><div class="content"><div class="header"><h1>David Papp</h1><div class="headline">AI Engineer</div><div class="contact">Rotterdam / Randstad, NL<span class="sep">|</span><a href="mailto:contact@davidpapp.dev">contact@davidpapp.dev</a><span class="sep">|</span><a href="https://davidpapp.dev/">Portfolio</a><span class="sep">|</span><a href="https://github.com/pappdavid">GitHub</a><span class="sep">|</span><a href="https://www.linkedin.com/in/d%C3%A1vid-papp">LinkedIn</a></div></div>
+<div class="sec"><h2 class="sec-title">Profile</h2><div class="profile">I build production language model features and the software that connects them to existing business systems. My work includes internal AI tools, web applications and a Python pipeline that turns prospect data into structured records for an ERP. I take client work from discovery and solution design through implementation and handover. I build in Python and TypeScript, using deterministic validation and human review where a workflow depends on reliable model output. My <a href="https://pappdavid.github.io/llm-stream-normalizer/">stream normalizer</a> gives three model providers one event format.</div></div>
+<div class="sec"><h2 class="sec-title">Skills</h2><div class="skill"><b>AI engineering:</b> Claude Code and Codex, MCP, language model APIs, tool calling, structured outputs, prompt engineering, retrieval (RAG), human review of model output</div><div class="skill"><b>Full-stack web:</b> Next.js, React, TypeScript, Tailwind CSS, Vercel, JavaScript, Node.js, REST APIs</div><div class="skill"><b>Backend and data:</b> Python, FastAPI, PostgreSQL, Supabase, Prisma, SQL, streaming (SSE)</div><div class="skill"><b>Automation and integrations:</b> ERP integrations, workflow automation, prospect enrichment pipelines</div><div class="skill"><b>Programming languages:</b> TypeScript, JavaScript, Python, SQL, Bash, Rust</div><div class="skill"><b>Testing and delivery:</b> Playwright, automated tests, GitHub Actions, Git, Docker</div><div class="skill"><b>Client work:</b> discovery, requirements, solution architecture, proposals and pricing, handover</div></div>
+<div class="sec"><h2 class="sec-title">Experience</h2>
+<div class="job"><div class="row"><span class="org">WEBINFORM IT Ltd</span><span class="date">Oct 2024 – Present</span></div><div class="role"><b>AI Solutions Developer</b> · Remote contract</div><ul>
+<li><b>Shipped production LLM features and <span class="nb">user-facing</span> AI interfaces in client web applications,</b> with the Node.js and Python backend services and PostgreSQL data behind them.</li>
+<li><b>Turned client requirements into designs and priced proposals for two ERP and AI integration projects.</b> Ran discovery directly with clients, wrote the proposals and coordinated implementation.</li>
+<li><b>Delivered client websites, webshops and internal business systems</b> in Next.js, React and TypeScript, from the first client conversation to handover, defining scope directly with each client.</li>
+<li><b>Built a prospect enrichment pipeline for outreach.</b> It finds prospects, enriches records with language models and machine learning, and writes structured records into the ERP.</li>
+<li><b>Built internal AI tools that automate <span class="nb">ERP-connected</span> business workflows:</b> the automations, the backend services and the custom integrations between the web applications and the ERP.</li>
+<li><b>Found and fixed a <span class="nb">prompt-injection</span> vulnerability,</b> adding deterministic validation of model output and <span class="nb">human-in-the-loop</span> review wherever a client workflow depends on it.</li>
+<li><b>Recovered an inherited AI service and cut its LLM API costs</b> by <span class="nb">reverse-engineering</span> its undocumented integrations and repairing architecture and security faults.</li></ul></div>
+<div class="job"><div class="row"><span class="org">4iG Nyrt.</span><span class="date">Aug 2022 – Aug 2023</span></div><div class="role"><b>Project Assistant</b> · Budapest, HU</div><ul>
+<li>Turned engineer walkthroughs into the initial operating procedure for a warehouse line covering sorting, tracking and handoff for distribution.</li>
+<li>Traced process gaps on the warehouse line and logged the findings for engineers.</li>
+<li>Documented warehouse rollout meetings and circulated action items for <span class="nb">follow-up</span>.</li></ul></div>
+<div class="job"><div class="row"><span class="org">Logiscool Ltd.</span><span class="date">Feb 2023 – Jun 2023</span></div><div class="role"><b>Programming Instructor</b> · Nagykovácsi, HU</div><ul>
+<li>Taught programming classes in Python, Unity game development and JavaScript from Logiscool’s set curricula, explaining each concept in plain terms to beginners.</li></ul></div></div></div></div>
+<div class="sheet"><div class="content">
+<div class="sec"><h2 class="sec-title">Projects</h2>
+<div class="proj"><div><span class="proj-name">LLM Stream Normalizer</span><span class="proj-links"><a href="https://pappdavid.github.io/llm-stream-normalizer/">Demo</a><span class="dot">·</span><a href="https://github.com/pappdavid/llm-stream-normalizer">Source</a></span></div><div class="scope">Personal TypeScript project · Streaming model output in the browser</div><ul>
+<li><b>Built a TypeScript tool that turns streamed OpenAI, Anthropic and Gemini output into one set of text and <span class="nb">tool-call</span> events.</b> It replays <span class="nb">provider-format</span> streams from fixtures or pasted input.</li>
+<li><b>Covered the interface with Playwright:</b> instant and animated replay, pasted input, cancellation, offline operation, and mobile and dark layouts.</li></ul></div>
+<div class="proj"><div><span class="proj-name">Active Companion</span><span class="proj-links"><a href="https://active-companion-replay.vercel.app">Demo</a><span class="dot">·</span><a href="https://github.com/pappdavid/active-companion">Source</a></span></div><div class="scope">Personal Python project · Meeting assistant with cited retrieval · FastAPI, SSE, Vercel</div><ul>
+<li><b>Built a meeting assistant that turns transcript passages into evidence cards with named sources.</b> Sliding context, intent detection and <span class="nb">TF-IDF</span> retrieval select the passages. In the local lab, model answer bullets must cite retrieved source titles.</li>
+<li><b>Tested the retrieval pipeline with deterministic scenarios and regression tests in CI.</b> The Vercel demo replays a scripted session turn by turn.</li></ul></div>
+<div class="proj"><div><span class="proj-name">Order Extract Review</span><span class="proj-links"><a href="https://pappdavid.github.io/order-extract-review/">Demo</a><span class="dot">·</span><a href="https://github.com/pappdavid/order-extract-review">Source</a></span></div><div class="scope">Personal Python project · Order documents to <span class="nb">ERP-ready</span> records</div><ul>
+<li><b>Validated mixed order inputs for ERP import.</b> The Python pipeline checks order emails, CSV, XML and PDF text for customer and product codes, dates, quantities and totals.</li>
+<li><b>Made every validation failure traceable to its source.</b> The review screen shows each failed check with its source location, and the CLI writes accepted records and exceptions to separate JSON files.</li></ul></div>
+<div class="proj"><div><span class="proj-name">Faultline</span><span class="proj-links"><a href="https://davidpapp.dev/faultline/index.html">Demo</a><span class="dot">·</span><a href="https://github.com/pappdavid/faultline">Source</a></span></div><div class="scope">Personal JavaScript project · Retries and idempotency, modelled in the browser</div><ul>
+<li><b>Modelled why naive retries duplicate effects and how idempotency keys stop it.</b> The simulation loses requests before commit and responses after commit, and an idempotent receiver deduplicates with operation keys and payload fingerprints, with 12 Node tests on the engine.</li>
+<li><b>Built the whole interface in plain JavaScript:</b> the page shows <span class="nb">engine-generated</span> events, receipts and assertions as each scenario runs.</li></ul></div></div>
+<div class="sec"><h2 class="sec-title">Education</h2>
+<div class="edu"><div class="row"><span class="edu-title">Econometrics and Data Science (BSc)</span><span class="date">2026 – 2028 (expected)</span></div><div class="edu-school">Vrije Universiteit Amsterdam</div><p>Courses this year: Introduction to Data Science, Data Analysis, Introduction to Programming, Calculus and Analysis, Linear Algebra. Taken alongside the WEBINFORM contract.</p></div>
+<div class="edu"><div class="row"><span class="edu-title">Artificial Intelligence (BSc programme)</span><span class="date">2024 – 2026</span></div><div class="edu-school">Vrije Universiteit Amsterdam</div><p>Studied AI and computer science alongside contract work from October 2024.</p><p>Software and data: Data Structures and Algorithms, Databases, <span class="nb">Human-Computer</span> Interaction, Computational Thinking, Logic and Sets, Probability and Statistics.</p><p>AI and language: Machine Learning, Text Mining, Computational Linguistics, <span class="nb">Multi-Agent</span> Systems, Conversational Agents (project), Knowledge and Data.</p><p>Course projects: built and evaluated classification models in PyTorch and <span class="nb">scikit-learn</span>.</p></div>
+<div class="edu"><div class="row"><span class="edu-title">Advanced Studies</span><span class="date">2019 – 2023</span></div><div class="edu-school">Milestone Institute, Budapest</div><p>Selective programme taken alongside secondary school, taught in English. Modules in statistics, network science, calculus and matrix algebra, research methods and academic writing.</p><p>Led the Computer Science Society: organised and ran technical workshops and events.</p></div></div>
+<div class="sec"><h2 class="sec-title">Languages</h2><div>English (full professional) · Hungarian (native)</div></div></div></div>
+</main>
+<footer class="terminal-footer">
+  <span>// terminal signature v2.0</span>
+  <nav aria-label="Contact links">
+    <a href="mailto:contact@davidpapp.dev">Email</a>
+    <a href="/">Portfolio</a>
+    <a href="https://www.linkedin.com/in/d%C3%A1vid-papp">LinkedIn</a>
+    <a href="https://github.com/pappdavid">GitHub</a>
+  </nav>
+</footer>
+</div>
+</body></html>
