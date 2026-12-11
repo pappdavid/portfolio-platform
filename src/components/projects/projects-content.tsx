@@ -119,7 +119,7 @@ const receipt = run.receipts[key];`,
   {
     id: 'voidarch-context',
     title: 'VoidArch Context',
-    status: 'v0.1 local-first CLI · verification currently failing',
+    status: 'v0.1 local-first CLI',
     description:
       'Persistent repo memory, document and code-graph retrieval, local embeddings, and deterministic token-budgeted context packs for coding agents.',
     tags: ['TypeScript', 'SurrealDB', 'Tree-sitter', 'ONNX', 'BM25'],
@@ -152,7 +152,7 @@ voidarch-context context "fix the auth token refresh bug"`,
     id: 'voidarch-studio',
     title: 'VoidArch Studio',
     status:
-      'Active development · publicly viewable proprietary source · verification currently failing',
+      'Active development · source publicly viewable',
     description:
       'Daemon-owned agent sessions, worktrees, runs, routing, safety hooks, observability, and a Tauri desktop shell.',
     tags: ['TypeScript', 'Node.js', 'PTY', 'WebSocket', 'xterm.js', 'Tauri'],

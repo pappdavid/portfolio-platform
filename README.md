@@ -23,14 +23,14 @@
 
 Personal portfolio site of **David Papp** — AI Solutions Developer (contract) at WEBINFORM IT Ltd and studying Econometrics and Data Science at Vrije Universiteit Amsterdam. University studies began in 2024; he changed to this programme in September 2026 and expects to graduate in 2028. The site presents professional experience, open-source projects, a downloadable CV, and a small RAG-grounded assistant, wrapped in a terminal-OS ("DavidOS") visual identity.
 
-Project descriptions distinguish professional production work, public prototypes, local developer tools, and experiments. CI checks recruiter-facing content for consistency.
+Project descriptions distinguish professional production work, public prototypes, local developer tools, and experiments. CI checks site content for consistency.
 
-Working prototypes lead the site:
+Working demos lead the site:
 
 - **Active Companion**: scripted-replay lab with public source. [Source](https://github.com/pappdavid/active-companion) · [Replay](https://active-companion-replay.vercel.app/)
 - **Faultline**: executable browser model of retries and idempotency, with public MIT source in its own repository, [pappdavid/faultline](https://github.com/pappdavid/faultline); the copy served by this site lives in [`public/faultline`](public/faultline). [Live](https://davidpapp.dev/faultline/index.html)
 
-VoidArch Context (public source, v0.1, verification currently failing) and VoidArch Studio (active development, publicly viewable proprietary source, verification currently failing) follow the working demos. VoidArch Router has private source and no public repository.
+VoidArch Context (public source, v0.1) and VoidArch Studio (active development, source publicly viewable) follow the working demos. VoidArch Router has private source and no public repository.
 
 Built on [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/next-shadcn-dashboard-starter) (MIT); the original copyright notice is kept in [LICENSE](LICENSE).
 

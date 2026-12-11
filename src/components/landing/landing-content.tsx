@@ -175,7 +175,7 @@ const PROJECTS: Project[] = [
     stage: 'BETA',
     mod: '2026-07',
     badge: 'live',
-    desc: 'v0.1 · verification currently failing · local-first repository memory and context packs',
+    desc: 'v0.1 · local-first repository memory and context packs',
     body: 'A standalone, agent-neutral context engine for Claude Code, Codex, and other coding agents. It indexes repository files and documentation into embedded SurrealDB, builds a Tree-sitter code graph, stores durable decisions and lessons, supports local ONNX embeddings, and fuses the available channels into a deterministic token-budgeted context pack. It runs locally without Docker or Python; semantic retrieval requires an explicit embedding pass and the embedded database is single-process.',
     tech: [
       'TypeScript',
@@ -194,7 +194,7 @@ const PROJECTS: Project[] = [
     stage: 'WIP',
     mod: '2026-07',
     badge: 'wip',
-    desc: 'Active development · publicly viewable proprietary source · verification currently failing',
+    desc: 'Active development · source publicly viewable',
     body: 'The active orchestration layer built on VoidArch Context. The current implementation includes a localhost web dashboard, daemon-owned PTY sessions for Claude, Codex, and shell, worktree and run management, session transcripts and resume metadata, safety hooks, and a thin Tauri desktop shell. Studio is in active development and is not presented as a released hosted product.',
     tech: [
       'TypeScript',
