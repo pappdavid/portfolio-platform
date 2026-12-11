@@ -36,7 +36,7 @@ Built on [Kiranism/next-shadcn-dashboard-starter](https://github.com/Kiranism/ne
 
 ---
 
-## What this repo actually contains
+## What this repo contains
 
 - **Landing page** (`/`) — terminal-OS single-page experience: hero, project filesystem table with expandable case studies, work history, skills, contact section with a streaming assistant chat.
 - **Projects** (`/projects`) — project cards with overview / real-source-code-excerpt / architecture-diagram tabs.
@@ -54,9 +54,9 @@ The assistant KB is built from the reviewed factual profile (`src/lib/ama/corpus
 ## Executable browser studies
 
 - [Faultline](https://davidpapp.dev/faultline/index.html) is an executable browser model of retries and idempotency: lose the request before commit or the response after it, see the duplicate effect of a naive retry, then replay against an idempotent receiver. It makes no real booking or network request. Atomic effect-and-receipt storage is a model assumption. Source: [`public/faultline`](public/faultline); tests: [`scripts/faultline`](scripts/faultline).
-- [Mercury Renderer Study](https://davidpapp.dev/demos/mercury/index.html) plays bundled synthetic full-state snapshots through schema validation and SVG reconciliation. It supports scrubbing, malformed-frame recovery, interruption, and bounded trace export. It does not call a Mercury model or claim measured inference performance.
+- [Mercury Renderer Study](https://davidpapp.dev/demos/mercury/index.html) plays bundled synthetic full-state snapshots through schema validation and SVG reconciliation. It supports scrubbing, malformed-frame recovery, interruption, and bounded trace export.
 
-Run `npm run test:showcases` for the demo engine checks. These are executable portfolio studies, not evidence of customer use or production reliability.
+Run `npm run test:showcases` for the demo engine checks.
 
 ## Stack
 
@@ -141,7 +141,7 @@ Self-Interview retains opt-in guided playback and a separate transcript/composer
 
 ### Runtime verification and guided playback
 
-The existing Vercel project uses Node 24.x. The local .nvmrc and CI configuration use Node 22; this repair was verified on Node 24 and is not evidence of a fresh Node 22 CI run. These version settings were not changed as part of the UI repair.
+The existing Vercel project uses Node 24.x. The local .nvmrc and CI configuration use Node 22.
 The guided self-interview is optional. Typing a question pauses playback, and Resume guided interview continues from the next scripted turn. Clear conversation and restart returns to the paused welcome state. Public demo labels distinguish hosted illustrative workflows and simulated walkthroughs from live provider execution.
 
 ### CV project links
